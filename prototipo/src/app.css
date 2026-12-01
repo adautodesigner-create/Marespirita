@@ -1376,3 +1376,4 @@ body.reader-open .proto-flag + .topbar { padding-top: env(safe-area-inset-top); 
 main { min-width: 0; }
 #progBook { max-width: 100%; }
 @media (max-width: 440px) { .mk-tools .two { grid-template-columns: 1fr; } }
+.foot-priv { display: inline-block; margin-top: 6px; } .foot-priv .linkbtn { font-size: inherit; }

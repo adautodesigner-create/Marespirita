@@ -45,19 +45,21 @@ vão junto no “Exportar progresso” e são somadas (sem duplicar) no “Impor
    gravidade, alertas automáticos, buscas sem resultado e exportação CSV.
 5. **Correção**: o aviso “não foi possível salvar” era apagado na hora pela mensagem “Marcada como lida”.
 
-## Estatísticas no servidor (opcional, ainda não ligado)
+## Estatísticas no servidor (ligado)
 
-Sem servidor, as estatísticas ficam só no aparelho de cada leitor. Para ver os dados de todos:
-1. Criar o projeto Supabase e rodar `supabase/telemetria.sql`; cadastrar o seu usuário em `admins`.
-2. Preencher `endpoint` e `chave` (chave pública) em `src/head.html` e gerar de novo com `--oficial`.
-3. Trocar `CACHE` em `sw.js` a cada nova versão publicada.
+- Projeto Supabase **leitura-espirita** (São Paulo), estrutura em `supabase/telemetria.sql`.
+- O site usa só a chave pública: grava eventos e nada mais (não lê, não altera, não apaga).
+- Só usuários listados em `public.admins` leem os dados, pelo `painel.html` (e-mail e senha).
+- Para cadastrar um administrador: Supabase → Authentication → Users → *Add user*; depois, no SQL Editor:
+  `insert into public.admins (user_id) select id from auth.users where email = 'SEU-EMAIL';`
+- A cada nova versão publicada, troque `CACHE` em `sw.js`.
 
 ## Testes
 
 `prototipo/testes/test.js` (Playwright + axe-core): 46 verificações — preservação de dados
 (comparando com o site original), todas as funções, recursos novos, telemetria, painel,
 responsividade em 360/390/768/1280 px nos 4 temas, acessibilidade WCAG AA e casos-limite.
-Inclui animação, marcações e a versão oficial, comparando com o site anterior (tirado do histórico do git). Resultados das 18 rodadas em `prototipo/relatorio/`.
+Inclui animação, marcações e a versão oficial, comparando com o site anterior (tirado do histórico do git). Resultados das 20 rodadas em `prototipo/relatorio/`.
 
 ```
 cd prototipo/testes && npm i playwright axe-core && node test.js 9

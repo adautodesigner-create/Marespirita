@@ -1,4 +1,4 @@
--- Telemetria anônima do Leitura Espírita — para aplicar SÓ depois da aprovação.
+-- Telemetria anônima do Leitura Espírita — aplicado no projeto Supabase "leitura-espirita" (01/12/2026).
 -- Cria a tabela de eventos (inserção pública e limitada), e leitura apenas para
 -- administradores autenticados (usuários listados em public.admins).
 
@@ -23,6 +23,14 @@ create table if not exists public.admins (
 alter table public.eventos enable row level security;
 alter table public.admins  enable row level security;
 
+-- privilégios mínimos: o público só insere (nas colunas abaixo); administradores só leem
+revoke all on public.eventos from anon, authenticated;
+revoke all on public.admins from anon, authenticated;
+grant insert (criado_em, evento, tela, sessao, visitante, dispositivo, dados) on public.eventos to anon, authenticated;
+grant select on public.eventos to authenticated;
+grant select on public.admins to authenticated;
+grant usage, select on sequence public.eventos_id_seq to anon, authenticated;
+
 -- qualquer visitante pode INSERIR eventos (nunca ler, alterar ou apagar)
 drop policy if exists "inserir eventos" on public.eventos;
 create policy "inserir eventos" on public.eventos
@@ -33,11 +41,11 @@ create policy "inserir eventos" on public.eventos
 drop policy if exists "admins leem eventos" on public.eventos;
 create policy "admins leem eventos" on public.eventos
   for select to authenticated
-  using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+  using (exists (select 1 from public.admins a where a.user_id = (select auth.uid())));
 
 drop policy if exists "admin ve a si mesmo" on public.admins;
 create policy "admin ve a si mesmo" on public.admins
-  for select to authenticated using (user_id = auth.uid());
+  for select to authenticated using (user_id = (select auth.uid()));
 
 -- limpeza automática: apaga eventos com mais de 400 dias (rodar diariamente via pg_cron, se ativado)
 -- select cron.schedule('limpar-eventos', '17 4 * * *', $$delete from public.eventos where criado_em < now() - interval '400 days'$$);

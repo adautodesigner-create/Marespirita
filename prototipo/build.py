@@ -13,6 +13,8 @@ import argparse, hashlib, os, re, shutil
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 SRC = os.path.join(AQUI, "src")
+# Servidor de estatísticas (Supabase). A chave é a pública: só permite gravar eventos.
+SERVIDOR = {"url": "https://kcnpckeesbimweztlrgc.supabase.co", "chave": "sb_publishable_3rSWXm564FKdKc57jaQ1Dw_QeJK_0lM"}
 
 
 def ler(nome):
@@ -42,6 +44,10 @@ def montar(out_dir, asset, proto=True, versao="protótipo de 01/12/2026"):
         .replace("__ASSET__", asset)
         .replace("__MANIFEST__", "" if proto else '<link rel="manifest" href="manifest.webmanifest">')
         .replace("__TELEMETRIA__", tel)
+        .replace(
+            "__TELCFG__",
+            '{endpoint:"%s",chave:"%s",tabela:"eventos"}' % ((SERVIDOR["url"], SERVIDOR["chave"]) if not proto else ("", "")),
+        )
         .replace("__CSS__", css)
     )
     flag = (
@@ -62,7 +68,9 @@ def montar(out_dir, asset, proto=True, versao="protótipo de 01/12/2026"):
     )
     with open(os.path.join(out_dir, "index.html"), "wb") as f:
         f.write(html)
-    painel = ler("painel.html").replace("__ASSET__", asset)
+    painel = ler("painel.html").replace("__ASSET__", asset).replace(
+        "__SRV__", "null" if proto else '{url:"%s",chave:"%s"}' % (SERVIDOR["url"], SERVIDOR["chave"])
+    )
     with open(os.path.join(out_dir, "painel.html"), "w", encoding="utf-8") as f:
         f.write(painel)
     return hashlib.sha256(dados).hexdigest(), len(html)

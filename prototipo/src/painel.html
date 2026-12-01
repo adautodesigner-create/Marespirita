@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&display=swap">
 <script>try{var t=(JSON.parse(localStorage.getItem("leituraEspirita.prefs")||"{}")||{}).theme;if(t==="escuro"||t==="noturno")document.documentElement.dataset.theme="dark";else if(t==="claro"||t==="sepia")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<script>window.LE_SRV=__SRV__;</script>
 <style>
 :root{
   color-scheme:light;
@@ -160,7 +161,9 @@ var PROB={
   importacao_invalida:{sev:"warn",o:"Importação de progresso recusada",a:"O arquivo escolhido não era um progresso válido. Talvez falte orientação na tela."},
   recurso_falhou:{sev:"warn",o:"Imagem ou arquivo não carregou",a:"Capa, ícone ou fonte não chegou. Pode ser internet instável."}
 };
-var estado={src:"demo",dias:30,eventos:[]};
+var SRV=window.LE_SRV||null;
+var estado={src:SRV?"servidor":"demo",dias:30,eventos:[]};
+document.querySelectorAll("[data-src]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.src===estado.src)});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nf(n){return Number(n).toLocaleString("pt-BR")}
 function pct(a,b){return b?Math.round(a/b*1000)/10:0}
@@ -225,7 +228,7 @@ function gerarDemo(){
 /* ---------- Fontes ---------- */
 function eventosLocais(){try{var b=JSON.parse(localStorage.getItem("leituraEspirita.telemetria")||"[]");return Array.isArray(b)?b.filter(function(e){return e&&e.t&&e.e}).map(function(e){e.d=e.d||{};return e}):[]}catch(e){return[]}}
 var CFGK="leituraEspirita.painelServidor";
-function cfg(){try{return JSON.parse(localStorage.getItem(CFGK)||"{}")||{}}catch(e){return{}}}
+function cfg(){var c={};try{c=JSON.parse(localStorage.getItem(CFGK)||"{}")||{}}catch(e){}if(SRV){c.url=SRV.url;c.chave=SRV.chave}return c}
 async function eventosServidor(dias){
   var c=cfg();if(!c.url||!c.chave||!c.token)throw new Error("login");
   var desde=new Date(Date.now()-dias*864e5).toISOString(),out=[],pg=0;
@@ -254,9 +257,9 @@ async function carregar(){
   if(src==="demo"){estado.eventos=gerarDemo();$("#srcNote").innerHTML="<b>Dados simulados.</b> Mostram como o painel fica com uns 500 leitores. Ao publicar, troque para “Servidor”.";}
   else if(src==="local"){estado.eventos=eventosLocais();$("#srcNote").innerHTML="<b>Somente este aparelho.</b> Eventos que o próprio site guardou aqui ("+nf(estado.eventos.length)+"). Útil para testar o registro antes de ligar o servidor.";}
   else{
-    $("#srcNote").innerHTML="<b>Servidor Supabase.</b> Requer o projeto criado com o arquivo <code>supabase/telemetria.sql</code> e um usuário administrador.";
+    $("#srcNote").innerHTML=SRV?"<b>Dados reais de todos os leitores.</b> Entre com o e-mail e a senha de administrador.":"<b>Servidor Supabase.</b> Requer o projeto criado com o arquivo <code>supabase/telemetria.sql</code> e um usuário administrador.";
     var c=cfg();
-    $("#srvBox").innerHTML='<form class="login" id="sForm"><input id="sUrl" placeholder="URL do projeto (https://xxxx.supabase.co)" value="'+esc(c.url||"")+'" required><input id="sKey" placeholder="Chave pública (publishable/anon)" value="'+esc(c.chave||"")+'" required><input id="sMail" type="email" placeholder="E-mail do administrador" required autocomplete="username"><input id="sPw" type="password" placeholder="Senha" required autocomplete="current-password"><button class="btn primary" type="submit">Entrar</button><p class="note" id="sMsg" aria-live="polite"></p></form>';
+    $("#srvBox").innerHTML='<form class="login" id="sForm"><input id="sUrl" '+(SRV?'type="hidden" ':'')+'placeholder="URL do projeto (https://xxxx.supabase.co)" value="'+esc(c.url||"")+'" required><input id="sKey" '+(SRV?'type="hidden" ':'')+'placeholder="Chave pública (publishable/anon)" value="'+esc(c.chave||"")+'" required><input id="sMail" type="email" placeholder="E-mail do administrador" required autocomplete="username"><input id="sPw" type="password" placeholder="Senha" required autocomplete="current-password"><button class="btn primary" type="submit">Entrar</button><p class="note" id="sMsg" aria-live="polite"></p></form>';
     $("#sForm").addEventListener("submit",entrar);
     if(c.token){$("#sForm").hidden=true;$("#srvBox").insertAdjacentHTML("beforeend",'<p class="note">Conectado a '+esc(c.url)+' · <button class="btn" id="sSair">Sair</button></p>');$("#sSair").onclick=function(){localStorage.setItem(CFGK,JSON.stringify({url:c.url,chave:c.chave}));carregar()};}
     try{estado.eventos=c.token?await eventosServidor(estado.dias):[]}catch(e){estado.eventos=[];if(e.message!=="login")$("#srcNote").innerHTML+=" Erro ao buscar: "+esc(e.message)}
