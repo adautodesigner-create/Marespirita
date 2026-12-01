@@ -1,0 +1,232 @@
+[
+ {
+  "nome": "A1 histórico atual: chaves antigas ficam byte a byte iguais ao abrir",
+  "ok": true,
+  "ms": 975
+ },
+ {
+  "nome": "A2 cópia de segurança criada com os valores exatos e nunca sobrescrita",
+  "ok": true,
+  "ms": 1401
+ },
+ {
+  "nome": "A3 histórico atual: números mostrados batem com os dados",
+  "ok": true,
+  "ms": 1146
+ },
+ {
+  "nome": "A4 migração legado v1/v2 (Evangelho antigo) idêntica à do site original",
+  "ok": true,
+  "ms": 1598
+ },
+ {
+  "nome": "A4 migração formato v3 idêntica à do site original",
+  "ok": true,
+  "ms": 1626
+ },
+ {
+  "nome": "A5 o que o protótipo grava continua legível pelo site original",
+  "ok": true,
+  "ms": 3795
+ },
+ {
+  "nome": "A6 modo demonstração não toca no armazenamento real",
+  "ok": true,
+  "ms": 3792
+ },
+ {
+  "nome": "A7 exportar no protótipo → importar no original (e vice-versa)",
+  "ok": true,
+  "ms": 4303
+ },
+ {
+  "nome": "A8 restaurar cópia automática devolve o histórico original",
+  "ok": true,
+  "ms": 2416
+ },
+ {
+  "nome": "B1 estante: escolher, escolher todos, começar",
+  "ok": true,
+  "ms": 692
+ },
+ {
+  "nome": "B2 sortear, ler, marcar e desmarcar",
+  "ok": true,
+  "ms": 1914
+ },
+ {
+  "nome": "B3 navegação entre passagens (botões e setas) e voltar do navegador",
+  "ok": true,
+  "ms": 77
+ },
+ {
+  "nome": "B4 letra, tema (4 temas) e tela cheia",
+  "ok": true,
+  "ms": 257
+ },
+ {
+  "nome": "B5 imagem para compartilhar desenha no canvas e troca formato",
+  "ok": true,
+  "ms": 1056
+ },
+ {
+  "nome": "B6 remissão clicável abre e leva ao trecho",
+  "ok": true,
+  "ms": 2719
+ },
+ {
+  "nome": "B7 lista de passagens: busca, filtros, livro e ordenação",
+  "ok": true,
+  "ms": 3908
+ },
+ {
+  "nome": "B8 capítulos: expandir e abrir",
+  "ok": true,
+  "ms": 1940
+ },
+ {
+  "nome": "B9 continuar de onde parou",
+  "ok": true,
+  "ms": 3747
+ },
+ {
+  "nome": "B10 zerar um livro e importar arquivo inválido",
+  "ok": true,
+  "ms": 607
+ },
+ {
+  "nome": "C1 diário registra a marcação de hoje e a data",
+  "ok": true,
+  "ms": 1921
+ },
+ {
+  "nome": "C2 tempo de leitura é contado só com o leitor ativo",
+  "ok": true,
+  "ms": 12070
+ },
+ {
+  "nome": "C3 sequência de dias, calendário, semana, mapa e marcos",
+  "ok": true,
+  "ms": 3005
+ },
+ {
+  "nome": "C4 diário corrompido não quebra o site",
+  "ok": true,
+  "ms": 841
+ },
+ {
+  "nome": "D1 eventos locais: sessão, pronto, telas, abrir, marcar, leitura",
+  "ok": true,
+  "ms": 8
+ },
+ {
+  "nome": "D2 detecta erro de JavaScript e cliques repetidos",
+  "ok": true,
+  "ms": 845
+ },
+ {
+  "nome": "D3 desativar apaga e para o registro; reativar volta",
+  "ok": true,
+  "ms": 2316
+ },
+ {
+  "nome": "D4 respeita \"Não rastrear\" do navegador",
+  "ok": true,
+  "ms": 1462
+ },
+ {
+  "nome": "D5 envio em lote para o servidor (Supabase) no formato da tabela",
+  "ok": true,
+  "ms": 15552
+ },
+ {
+  "nome": "E1 painel: demonstração, este aparelho, períodos e CSV",
+  "ok": true,
+  "ms": 657
+ },
+ {
+  "nome": "E2 painel: login no servidor (senha errada e certa) e leitura dos eventos",
+  "ok": true,
+  "ms": 969
+ },
+ {
+  "nome": "F1 sem rolagem horizontal em 360/390/768/1280 px, 4 temas, todas as telas",
+  "ok": true,
+  "ms": 40978
+ },
+ {
+  "nome": "F2 painel sem rolagem horizontal no celular",
+  "ok": true,
+  "ms": 424
+ },
+ {
+  "nome": "F3 acessibilidade (axe): sem violações graves em estante, início, progresso, leitor e painel",
+  "ok": true,
+  "ms": 10968
+ },
+ {
+  "nome": "F4 nenhum erro de JavaScript em toda a rodada",
+  "ok": true,
+  "ms": 0
+ },
+ {
+  "nome": "F5 textos dos livros idênticos ao site oficial",
+  "ok": true,
+  "ms": 10
+ },
+ {
+  "nome": "G1 leitor que terminou tudo (639/639): conclusão, marcos e sorteio",
+  "ok": true,
+  "ms": 823
+ },
+ {
+  "nome": "G2 progresso corrompido não derruba o site e não é apagado",
+  "ok": true,
+  "ms": 885
+ },
+ {
+  "nome": "G3 armazenamento cheio: avisa o leitor e registra o problema",
+  "ok": true,
+  "ms": 3365
+ },
+ {
+  "nome": "G4 iPhone emulado: estante, leitura e progresso sem erros",
+  "ok": true,
+  "ms": 3764
+ },
+ {
+  "nome": "H1 animação ao escolher e desescolher um livro (e respeita \"reduzir movimento\")",
+  "ok": true,
+  "ms": 3031
+ },
+ {
+  "nome": "H2 destacar trecho: barra aparece, cria marcação, salva e reaparece ao reabrir",
+  "ok": true,
+  "ms": 3074
+ },
+ {
+  "nome": "H3 nota, temas, cor, filtros do caderno, exclusão em dois passos",
+  "ok": true,
+  "ms": 4377
+ },
+ {
+  "nome": "H4 marcações vão no exportar e voltam no importar (somando, sem duplicar)",
+  "ok": true,
+  "ms": 5335
+ },
+ {
+  "nome": "H5 marcação inválida no armazenamento é preservada e ignorada",
+  "ok": true,
+  "ms": 1207
+ },
+ {
+  "nome": "H6 versão oficial: sem faixa de protótipo, com app instalável, mesmo histórico",
+  "ok": true,
+  "ms": 863
+ },
+ {
+  "nome": "H7 acessibilidade (axe) do caderno e da janela de nota, claro e escuro",
+  "ok": false,
+  "erro": "violações: esperado [] obtido [\"claro nota → color-contrast(1): label[for=\\\"mkTemas\\\"] > span\"]"
+ }
+]

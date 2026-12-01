@@ -490,6 +490,11 @@
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>',
     },
     {
+      v: "study",
+      label: "Estudo",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3.5h12v17l-6-4-6 4z"/><path d="M9.5 8.5h5M9.5 11.5h3"/></svg>',
+    },
+    {
       v: "progress",
       label: "Progresso",
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M16 3.5a9 9 0 0 1 4.5 4.5"/></svg>',
@@ -503,7 +508,7 @@
   (document.querySelector(".tabbar").innerHTML = H),
     (document.querySelector(".sidenav").innerHTML = H);
   let I = "shelf";
-  const O = new Set(["home", "passages", "chapters", "progress"]),
+  const O = new Set(["home", "passages", "chapters", "study", "progress"]),
     N = {
       shelf: V,
       home: function () {
@@ -538,6 +543,7 @@
           : '<div class="empty">As passagens que você abrir aparecem aqui.</div>';
       },
       passages: ee,
+      study: MK_LISTA,
       chapters: function () {
         e("chapterList").innerHTML = E()
           .map((e) => {
@@ -579,7 +585,7 @@
     O.has(e) && N[e] && (O.delete(e), N[e]());
   }
   function F() {
-    ["home", "passages", "chapters", "progress"].forEach((e) => O.add(e)), R(I);
+    ["home", "passages", "chapters", "study", "progress"].forEach((e) => O.add(e)), R(I);
   }
   function D(t, s = {}) {
     "shelf" === t || b.sel.length || (t = "shelf"),
@@ -610,7 +616,7 @@
     a && a.focus({ preventScroll: !0 });
   }
   window.addEventListener("popstate", (t) => {
-    he(!0), ye(), (e("selPill").hidden = !0);
+    he(!0), ye(), MK_FECHAR(!0), (e("selPill").hidden = !0);
     const s = t.state || {},
       a = s.view || (b.sel.length ? "home" : "shelf");
     if ((Me(), "reader" === a && s.pid && p.has(s.pid)))
@@ -940,6 +946,278 @@
       (e("telemetriaOpt").disabled = !tl || tl.bloqueadoPeloNavegador()),
       (e("telemetriaHint").textContent = tl && tl.bloqueadoPeloNavegador() ? "(desativado: seu navegador pede para não rastrear)" : "(nenhum dado pessoal; nada do texto que você lê)");
   }
+  // ======================= Marcações de estudo =======================
+  // Chave nova "marcacoes": { v:1, itens:[{ id, pid, a:[parágrafo, posição], b:[parágrafo, posição],
+  // texto, cor, nota, temas[], em, ed }] }. Posições contam caracteres do texto do parágrafo.
+  const MK_CORES = [
+      { id: "ouro", nome: "Dourado" },
+      { id: "verde", nome: "Verde" },
+      { id: "azul", nome: "Azul" },
+      { id: "rosa", nome: "Rosa" },
+    ],
+    MK_OK = (x) =>
+      !!x &&
+      "object" == typeof x &&
+      "string" == typeof x.id &&
+      p.has(x.pid) &&
+      Array.isArray(x.a) &&
+      Array.isArray(x.b) &&
+      2 === x.a.length &&
+      2 === x.b.length &&
+      [...x.a, ...x.b].every((n) => Number.isInteger(n) && n >= 0) &&
+      "string" == typeof x.texto &&
+      MK_CORES.some((c) => c.id === x.cor),
+    MK_OUTROS = [],
+    MK = (() => {
+      const v = l.get("marcacoes", null),
+        itens = [];
+      v &&
+        Array.isArray(v.itens) &&
+        v.itens.forEach((x) => {
+          MK_OK(x)
+            ? ((x.nota = "string" == typeof x.nota ? x.nota : ""),
+              (x.temas = Array.isArray(x.temas) ? x.temas.filter((t) => "string" == typeof t) : []),
+              itens.push(x))
+            : MK_OUTROS.push(x); // guardado como veio, nunca descartado
+        });
+      return { v: 1, itens };
+    })();
+  let mkAtual = null,
+    mkFoco = null,
+    mkCor = "",
+    mkExcluirArmado = !1,
+    mkBuscaT = 0;
+  function MK_SALVAR() {
+    l.set("marcacoes", { v: 1, itens: [...MK.itens, ...MK_OUTROS] }), O.add("study");
+  }
+  function MK_POS(node, off) {
+    const bt = e("bookText");
+    if (!bt || !node) return null;
+    let el = 1 === node.nodeType ? node : node.parentElement;
+    for (; el && el.parentElement !== bt; ) el = el.parentElement;
+    if (!el || !el.matches("p,h3")) return null;
+    const rg = document.createRange();
+    try {
+      rg.setStart(el, 0), rg.setEnd(node, off);
+    } catch (x) {
+      return null;
+    }
+    return [[...bt.children].indexOf(el), rg.toString().length];
+  }
+  function MK_FAIXA(sel) {
+    if (!sel || !sel.rangeCount) return null;
+    const rg = sel.getRangeAt(0),
+      A = MK_POS(rg.startContainer, rg.startOffset),
+      B = MK_POS(rg.endContainer, rg.endOffset);
+    if (!A || !B || B[0] < A[0] || (B[0] === A[0] && B[1] <= A[1])) return null;
+    return { a: A, b: B, texto: String(sel).replace(/\s+/g, " ").trim().slice(0, 1500) };
+  }
+  function MK_ENVOLVER(el, ini, fim, x, primeiro) {
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
+      alvo = [];
+    let pos = 0,
+      n;
+    for (; (n = tw.nextNode()); ) {
+      const L = n.data.length,
+        s0 = Math.max(ini - pos, 0),
+        s1 = Math.min(fim - pos, L);
+      if ((s1 > s0 && alvo.push([n, s0, s1]), (pos += L), pos >= fim)) break;
+    }
+    for (const [nd, s0, s1] of alvo) {
+      let t = nd;
+      s0 > 0 && (t = t.splitText(s0)), s1 - s0 < t.data.length && t.splitText(s1 - s0);
+      const m = document.createElement("mark");
+      (m.className = "hl"),
+        (m.dataset.hl = x.id),
+        (m.dataset.cor = x.cor),
+        x.nota && (m.dataset.nota = "1"),
+        (m.title = x.nota ? x.nota.slice(0, 160) : "Toque para anotar"),
+        primeiro &&
+          ((m.tabIndex = 0),
+          m.setAttribute("role", "button"),
+          m.setAttribute("aria-label", "Marcação" + (x.nota ? ": " + x.nota.slice(0, 80) : ". Abrir para anotar")),
+          (primeiro = !1)),
+        t.replaceWith(m),
+        m.append(t);
+    }
+    return primeiro;
+  }
+  function MK_APLICAR(pid) {
+    const bt = e("bookText");
+    if (!bt || bt.dataset.pid !== pid) return;
+    bt.querySelectorAll("mark.hl").forEach((m) => m.replaceWith(...m.childNodes)), bt.normalize();
+    const its = MK.itens.filter((x) => x.pid === pid).sort((x, y) => x.a[0] - y.a[0] || x.a[1] - y.a[1]);
+    for (const x of its) {
+      let pr = !0;
+      for (let k = x.a[0]; k <= x.b[0]; k++) {
+        const el = bt.children[k];
+        el && el.matches("p,h3") && (pr = MK_ENVOLVER(el, k === x.a[0] ? x.a[1] : 0, k === x.b[0] ? x.b[1] : el.textContent.length, x, pr));
+      }
+    }
+    const rm = e("rMarks");
+    rm &&
+      (rm.innerHTML = its.length
+        ? `<button class="linkbtn" data-view="study">${its.length} ${1 === its.length ? "marcação" : "marcações"}</button>`
+        : "");
+  }
+  function MK_CRIAR(cor, abrir) {
+    const g = ge && ge.rng,
+      bt = e("bookText"),
+      pid = bt && bt.dataset.pid;
+    try {
+      window.getSelection().removeAllRanges();
+    } catch (x) {}
+    if (((e("selPill").hidden = !0), !g || !pid)) return Ue("Selecione o trecho de novo");
+    const agora = Date.now(),
+      x = { id: "m" + agora.toString(36) + Math.random().toString(36).slice(2, 6), pid, a: g.a, b: g.b, texto: g.texto, cor, nota: "", temas: [], em: agora, ed: agora };
+    MK.itens.push(x),
+      MK_SALVAR(),
+      MK_APLICAR(pid),
+      (ge = null),
+      T_("destacar", { cor, b: pid.split("-")[0], n: g.texto.length, nota: !!abrir }),
+      abrir ? MK_EDITAR(x.id) : Ue("Trecho destacado · toque nele para anotar");
+  }
+  function MK_TEMAS_SUG(x) {
+    const cont = new Map();
+    MK.itens.forEach((y) => y.temas.forEach((t) => cont.set(t, (cont.get(t) || 0) + 1)));
+    const ch = ["caridade", "fé", "prece", "perdão", "reencarnação", "livre-arbítrio", "humildade", "mediunidade", "vida após a morte", "lei de causa e efeito", "família", "trabalho"],
+      ja = new Set(x.temas.map((t) => r(t)));
+    return [...[...cont.entries()].sort((m, n) => n[1] - m[1]).map((m) => m[0]), ...ch]
+      .filter((t, k, arr) => !ja.has(r(t)) && arr.findIndex((u2) => r(u2) === r(t)) === k)
+      .slice(0, 10);
+  }
+  function MK_EDITAR(id) {
+    const x = MK.itens.find((y) => y.id === id);
+    if (!x) return;
+    const ps = p.get(x.pid),
+      sug = MK_TEMAS_SUG(x),
+      noTexto = e("bookText") && e("bookText").dataset.pid === x.pid && "reader" === I;
+    (mkAtual = id), (mkExcluirArmado = !1), (mkFoco = document.activeElement), (e("mkSheet").dataset.book = ps.book.id);
+    e("mkBody").innerHTML = `<span class="tag">${a(ps.book.title)}</span><h2 id="mkTitle">${a(ps.title)}</h2><p class="hint">${a(ps.ch.label)}</p><blockquote class="mk-q" data-cor="${x.cor}">${a(x.texto)}</blockquote><div class="mk-row"><span class="hint">Cor</span><div class="mk-cor" role="radiogroup" aria-label="Cor da marcação">${MK_CORES.map((c) => `<button type="button" class="hlc" data-mk-cor="${c.id}" role="radio" aria-checked="${c.id === x.cor}" aria-label="${c.nome}"></button>`).join("")}</div></div><label class="hint mk-lbl" for="mkNota">Sua nota</label><textarea id="mkNota" class="field" rows="4" placeholder="O que este trecho ensina? Que pergunta ele responde?">${a(x.nota)}</textarea><label class="hint mk-lbl" for="mkTemas">Temas <span>(separe por vírgula)</span></label><input id="mkTemas" class="field" value="${a(x.temas.join(", "))}" placeholder="ex.: caridade, reencarnação" autocomplete="off">${sug.length ? `<div class="mk-sug" role="group" aria-label="Sugestões de temas">${sug.map((t) => `<button type="button" class="chip" data-mk-sug="${a(t)}">+ ${a(t)}</button>`).join("")}</div>` : ""}<div class="sheet-acts"><button class="btn primary" id="mkSalvar">Salvar</button>${noTexto ? "" : '<button class="btn" id="mkAbrir">Abrir no texto</button>'}<button class="btn danger" id="mkExcluir">Excluir</button><button class="btn" id="mkFechar">Fechar</button></div>`;
+    (e("mkSheet").hidden = !1),
+      document.body.classList.add("sheet-open"),
+      (e("mkSheet").querySelector(".sheet-card").scrollTop = 0),
+      matchMedia("(pointer: fine)").matches ? e("mkNota").focus({ preventScroll: !0 }) : e("mkFechar").focus({ preventScroll: !0 });
+  }
+  function MK_FECHAR(semFoco) {
+    const sh = e("mkSheet");
+    sh.hidden ||
+      ((sh.hidden = !0),
+      e("shareSheet").hidden && e("refSheet").hidden && document.body.classList.remove("sheet-open"),
+      !semFoco && mkFoco && document.contains(mkFoco) && mkFoco.focus({ preventScroll: !0 }),
+      (mkAtual = null));
+  }
+  function MK_GRAVAR() {
+    const x = MK.itens.find((y) => y.id === mkAtual);
+    if (!x) return MK_FECHAR();
+    const on = e("mkBody").querySelector('[data-mk-cor][aria-checked="true"]'),
+      vistos = new Set();
+    (x.cor = on ? on.dataset.mkCor : x.cor),
+      (x.nota = e("mkNota").value.trim().slice(0, 4e3)),
+      (x.temas = e("mkTemas")
+        .value.split(/[,;\n]/)
+        .map((t) => t.replace(/\s+/g, " ").trim().slice(0, 40))
+        .filter((t) => t && !vistos.has(r(t)) && vistos.add(r(t)))
+        .slice(0, 12)),
+      (x.ed = Date.now()),
+      MK_SALVAR(),
+      MK_APLICAR(x.pid),
+      T_("marcacao_editar", { nota: !!x.nota, temas: x.temas.length, cor: x.cor }),
+      MK_FECHAR(),
+      "study" === I && R("study"),
+      Ue("Marcação salva");
+  }
+  function MK_EXCLUIR() {
+    if (!mkExcluirArmado) return (mkExcluirArmado = !0), (e("mkExcluir").textContent = "Confirmar exclusão"), void e("mkExcluir").focus();
+    const x = MK.itens.find((y) => y.id === mkAtual);
+    (MK.itens = MK.itens.filter((y) => y.id !== mkAtual)),
+      MK_SALVAR(),
+      x && MK_APLICAR(x.pid),
+      T_("marcacao_excluir"),
+      MK_FECHAR(!0),
+      "study" === I && R("study"),
+      Ue("Marcação excluída");
+  }
+  const mkData = (t) => new Date(t).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });
+  function MK_LISTA() {
+    const temas = new Map();
+    MK.itens.forEach((x) => x.temas.forEach((t) => temas.set(t, (temas.get(t) || 0) + 1)));
+    const bv = e("mkBook").value || "all",
+      tv = e("mkTema").value || "";
+    (e("mkBook").innerHTML =
+      '<option value="all">Todos os livros</option>' +
+      d.filter((bk) => MK.itens.some((x) => p.get(x.pid).book === bk)).map((bk) => `<option value="${bk.id}">${a(bk.title)}</option>`).join("")),
+      (e("mkBook").value = [...e("mkBook").options].some((x) => x.value === bv) ? bv : "all"),
+      (e("mkTema").innerHTML =
+        '<option value="">Todos os temas</option>' +
+        [...temas.keys()].sort((x, y) => n.compare(x, y)).map((t) => `<option value="${a(t)}">${a(t)} (${temas.get(t)})</option>`).join("")),
+      (e("mkTema").value = temas.has(tv) ? tv : "");
+    const q = r(e("mkSearch").value.trim()).split(/\s+/).filter(Boolean),
+      B = e("mkBook").value,
+      Tm = e("mkTema").value,
+      lista = MK.itens.filter((x) => {
+        const ps = p.get(x.pid);
+        if ("all" !== B && ps.book.id !== B) return !1;
+        if (Tm && !x.temas.includes(Tm)) return !1;
+        if (mkCor && x.cor !== mkCor) return !1;
+        const hay = r(`${x.texto} ${x.nota} ${x.temas.join(" ")} ${ps.title} ${ps.ch.title}`);
+        return q.every((t) => hay.includes(t));
+      }),
+      comNota = MK.itens.filter((x) => x.nota).length,
+      top = [...temas.entries()].sort((x, y) => y[1] - x[1]).slice(0, 12);
+    (e("mkSum").innerHTML = MK.itens.length
+      ? `<div class="mk-stats"><span><strong>${MK.itens.length}</strong> ${1 === MK.itens.length ? "marcação" : "marcações"}</span><span><strong>${comNota}</strong> com nota</span><span><strong>${temas.size}</strong> ${1 === temas.size ? "tema" : "temas"}</span><span><strong>${new Set(MK.itens.map((x) => x.pid)).size}</strong> ${1 === new Set(MK.itens.map((x) => x.pid)).size ? "passagem" : "passagens"}</span></div>${top.length ? `<div class="mk-temas" role="group" aria-label="Temas mais usados">${top.map(([t, c]) => `<button type="button" class="chip" data-mk-tema="${a(t)}" aria-pressed="${t === Tm}">${a(t)} <span>${c}</span></button>`).join("")}</div>` : ""}`
+      : ""),
+      (e("mkCores").innerHTML = MK.itens.length
+        ? `<button type="button" class="chip" data-mk-filtro-cor="" aria-pressed="${!mkCor}">Todas as cores</button>${MK_CORES.map((c) => `<button type="button" class="chip cor" data-mk-filtro-cor="${c.id}" aria-pressed="${mkCor === c.id}"><i data-cor="${c.id}"></i>${c.nome} <span>${MK.itens.filter((x) => x.cor === c.id).length}</span></button>`).join("")}`
+        : ""),
+      (e("mkExport").hidden = !MK.itens.length),
+      e("mkSearch").closest(".mk-tools").toggleAttribute("hidden", !MK.itens.length);
+    if (!MK.itens.length)
+      return void (e("mkList").innerHTML = `<div class="mk-vazio"><div class="mk-demo" aria-hidden="true"><p>“Fora da caridade <mark class="hl" data-cor="ouro">não há salvação</mark>.”</p><span class="mk-cursor"></span></div><h3>Seu caderno ainda está vazio</h3><p>Enquanto lê uma passagem, <b>selecione um trecho</b> com o dedo ou o mouse e escolha uma cor. Depois toque no trecho destacado para escrever uma nota e marcar temas — eles aparecem aqui para você estudar.</p><button class="btn primary" data-view="home">Ir para a leitura</button></div>`);
+    if (!lista.length) return void (e("mkList").innerHTML = '<div class="empty">Nenhuma marcação com esses filtros.</div>');
+    const grupos = new Map();
+    lista
+      .slice()
+      .sort((x, y) => {
+        const P1 = p.get(x.pid),
+          P2 = p.get(y.pid);
+        return d.indexOf(P1.book) - d.indexOf(P2.book) || P1.idx - P2.idx || x.a[0] - y.a[0] || x.a[1] - y.a[1];
+      })
+      .forEach((x) => (grupos.has(x.pid) || grupos.set(x.pid, []), grupos.get(x.pid).push(x)));
+    let html = "",
+      livroAtual = null;
+    for (const [pid, its] of grupos) {
+      const ps = p.get(pid);
+      ps.book !== livroAtual && ((livroAtual = ps.book), (html += `<h3 class="mk-livro" data-book="${ps.book.id}"><span class="sp"></span>${a(ps.book.title)}</h3>`));
+      html += `<section class="mk-pass" data-book="${ps.book.id}"><header><div><strong>${a(ps.title)}</strong><span class="hint">${a(ps.ch.label)}</span></div><button class="btn small" data-open="${pid}" data-via="marcacao">Ler passagem</button></header>${its
+        .map(
+          (x) =>
+            `<article class="mk-item" data-cor="${x.cor}"><blockquote>${a(x.texto)}</blockquote>${x.nota ? `<p class="mk-nota">${a(x.nota)}</p>` : ""}<div class="mk-foot">${x.temas.map((t) => `<button type="button" class="chip" data-mk-tema="${a(t)}">${a(t)}</button>`).join("")}<span class="hint">${mkData(x.ed || x.em)}</span><span class="mk-acts"><button class="btn small" data-mk-abrir="${x.id}">Abrir no texto</button><button class="btn small" data-mk-edit="${x.id}">${x.nota ? "Editar" : "Anotar"}</button></span></div></article>`,
+        )
+        .join("")}</section>`;
+    }
+    e("mkList").innerHTML = `<p class="count">${lista.length === MK.itens.length ? "" : `${lista.length} de `}${MK.itens.length} ${1 === MK.itens.length ? "marcação" : "marcações"}</p>${html}`;
+  }
+  function MK_TEXTO() {
+    let out = `CADERNO DE ESTUDO — Leitura Espírita\nExportado em ${new Date().toLocaleString("pt-BR")}\n${MK.itens.length} marcações\n`,
+      lb = null,
+      pp = null;
+    const its = MK.itens.slice().sort((x, y) => {
+      const P1 = p.get(x.pid),
+        P2 = p.get(y.pid);
+      return d.indexOf(P1.book) - d.indexOf(P2.book) || P1.idx - P2.idx || x.a[0] - y.a[0];
+    });
+    for (const x of its) {
+      const ps = p.get(x.pid);
+      ps.book !== lb && ((lb = ps.book), (out += `\n\n=== ${ps.book.title} ===\n`)),
+        x.pid !== pp && ((pp = x.pid), (out += `\n## ${ps.title} (${ps.ch.label}, p. ${ps.page})\n`)),
+        (out += `\n“${x.texto}”\n`),
+        x.nota && (out += `Nota: ${x.nota}\n`),
+        x.temas.length && (out += `Temas: ${x.temas.join(", ")}\n`);
+    }
+    return out;
+  }
   function re(e, t) {
     if (!t || !t.length) return a(e);
     let s = "",
@@ -976,7 +1254,7 @@
       f = d
         ? `<div class="front">${o.ch.part ? `<p class="part">${a(o.ch.part)}</p>` : ""}${o.ch.roman ? `<p class="num">Capítulo ${o.ch.roman}</p>` : ""}<${u ? "h1" : "p"} class="ft">${a(o.ch.title)}</${u ? "h1" : "p"}><div class="orn" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4l2.8 8.2L27 16l-8.2 3.8L16 28l-2.8-8.2L5 16l8.2-3.8z" fill="currentColor"/></svg></div>${o.ch.topics ? `<p class="topics">${a(o.ch.topics.replace(/^•\s*/, "").replace(/\s*•\s*/g, " · "))}</p>` : ""}</div>`
         : "";
-    (c.innerHTML = `<header class="r-head">${f}<span class="tag">${a(o.book.title)}</span>${d && u ? "" : `<h1>${a(o.title)}</h1>`}<div class="r-meta"><button class="linkbtn" data-chapter="${o.book.id}-${o.ch.ci}">${a(o.ch.label)}</button><span>página ${o.page}</span><span id="rTime"></span><span id="rState">${T(o) ? "✓ lida" : ""}</span></div>${o.ch.part && !d ? `<p class="hint" style="margin-top:4px">${a(o.ch.part)}</p>` : ""}\n  <div class="r-tools"><div class="sizer" role="group" aria-label="Tamanho da letra"><button id="sizeDec" aria-label="Diminuir letra">A−</button><span id="sizeLabel" aria-live="polite"></span><button id="sizeInc" aria-label="Aumentar letra">A+</button></div><button class="btn" data-theme-cycle="full"></button><button class="btn" data-focus>${g.fs} Tela cheia</button><button class="btn" data-share>${g.share} Compartilhar trecho</button></div></header>\n  <div class="booktext${d ? " opening" : ""}" id="bookText" data-pid="${o.id}" lang="pt-BR"><p class="loading">Abrindo o texto…</p></div>\n  <nav class="pn" aria-label="Passagens vizinhas"><button data-open="${i ? i.id : ""}"${i ? "" : " disabled"}><small>Anterior</small><span>${i ? a(i.title) : ""}</span></button><button data-open="${l ? l.id : ""}"${l ? "" : " disabled"}><small>Próxima no livro</small><span>${l ? a(l.title) : ""}</span></button></nav>\n  <div class="rbar"><button class="btn icon" data-focus aria-label="Ler em tela cheia">${g.fs}</button>${ce(o)}<button class="btn primary" data-draw>Sortear próxima</button></div>`),
+    (c.innerHTML = `<header class="r-head">${f}<span class="tag">${a(o.book.title)}</span>${d && u ? "" : `<h1>${a(o.title)}</h1>`}<div class="r-meta"><button class="linkbtn" data-chapter="${o.book.id}-${o.ch.ci}">${a(o.ch.label)}</button><span>página ${o.page}</span><span id="rTime"></span><span id="rMarks"></span><span id="rState">${T(o) ? "✓ lida" : ""}</span></div>${o.ch.part && !d ? `<p class="hint" style="margin-top:4px">${a(o.ch.part)}</p>` : ""}\n  <div class="r-tools"><div class="sizer" role="group" aria-label="Tamanho da letra"><button id="sizeDec" aria-label="Diminuir letra">A−</button><span id="sizeLabel" aria-live="polite"></span><button id="sizeInc" aria-label="Aumentar letra">A+</button></div><button class="btn" data-theme-cycle="full"></button><button class="btn" data-focus>${g.fs} Tela cheia</button><button class="btn" data-share>${g.share} Compartilhar trecho</button></div></header>\n  <div class="booktext${d ? " opening" : ""}" id="bookText" data-pid="${o.id}" lang="pt-BR"><p class="loading">Abrindo o texto…</p></div>\n  <nav class="pn" aria-label="Passagens vizinhas"><button data-open="${i ? i.id : ""}"${i ? "" : " disabled"}><small>Anterior</small><span>${i ? a(i.title) : ""}</span></button><button data-open="${l ? l.id : ""}"${l ? "" : " disabled"}><small>Próxima no livro</small><span>${l ? a(l.title) : ""}</span></button></nav>\n  <div class="rbar"><button class="btn icon" data-focus aria-label="Ler em tela cheia">${g.fs}</button>${ce(o)}<button class="btn primary" data-draw>Sortear próxima</button></div>`),
       P(),
       B(q()),
       (e("readbar").dataset.book = o.book.id),
@@ -1029,10 +1307,16 @@
             mi = Math.max(1, Math.round(pal / 200));
           e("rTime") && (e("rTime").textContent = `cerca de ${mi} min de leitura`);
         }
+        MK_APLICAR(o.id),
         requestAnimationFrame(Je),
         s.resume && s.f
           ? requestAnimationFrame(() => Ae(s.f))
-          : s.para > 0 &&
+          : s.marca
+            ? requestAnimationFrame(() => {
+                const mk = e("bookText").querySelector(`mark[data-hl="${s.marca}"]`);
+                mk && (mk.scrollIntoView({ block: "center" }), mk.classList.add("pulse"), setTimeout(() => mk.classList.remove("pulse"), 2400));
+              })
+            : s.para > 0 &&
             requestAnimationFrame(() => {
               const t = e("bookText").children[s.para];
               t &&
@@ -1272,11 +1556,11 @@
       t.isCollapsed ||
       !e("bookText") ||
       !e("bookText").contains(t.anchorNode) ||
-      String(t).trim().length < 12
+      String(t).trim().length < 3
     ) {
       if (!e("shareSheet").hidden) return;
       s.hidden = !0;
-    } else (ge = { text: String(t), pi: ve(t.anchorNode) }), (s.hidden = !1);
+    } else (ge = { text: String(t), pi: ve(t.anchorNode), rng: MK_FAIXA(t) }), (s.hidden = !1);
   });
   // ---- Tempo de leitura (diário) e sessão de leitura (telemetria) ----
   let LEI = null,
@@ -1415,9 +1699,57 @@
     document.addEventListener("click", (t) => {
       if (!e("refSheet").hidden && t.target === e("refSheet")) return he();
       if (!e("shareSheet").hidden && t.target === e("shareSheet")) return ye();
+      if (!e("mkSheet").hidden && t.target === e("mkSheet")) return MK_FECHAR();
+      {
+        const hm = t.target.closest && t.target.closest("mark.hl");
+        if (hm && !t.target.closest("button") && !String(window.getSelection() || "").trim()) return MK_EDITAR(hm.dataset.hl);
+      }
       const s = t.target.closest("button");
       if (!s || s.disabled) return;
       const o = s.dataset;
+      if (o.hlCor) return MK_CRIAR(o.hlCor);
+      if (void 0 !== o.hlNota) return MK_CRIAR("ouro", !0);
+      if (o.mkCor)
+        return e("mkBody")
+          .querySelectorAll("[data-mk-cor]")
+          .forEach((x) => x.setAttribute("aria-checked", x === s));
+      if (o.mkSug) {
+        const inp = e("mkTemas"),
+          v = inp.value.trim();
+        return (inp.value = (v ? v.replace(/[,\s]*$/, "") + ", " : "") + o.mkSug), s.remove();
+      }
+      if (o.mkEdit) return MK_EDITAR(o.mkEdit);
+      if (o.mkAbrir) {
+        const x = MK.itens.find((y) => y.id === o.mkAbrir);
+        return x && ("reader" === I && Me(), le(x.pid, { para: x.a[0], via: "marcacao", marca: x.id }));
+      }
+      if (void 0 !== o.mkTema) return (e("mkTema").value = e("mkTema").value === o.mkTema ? "" : o.mkTema), I !== "study" ? D("study") : MK_LISTA();
+      if (void 0 !== o.mkFiltroCor) return (mkCor = o.mkFiltroCor), MK_LISTA();
+      switch (s.id) {
+        case "mkSalvar":
+          return MK_GRAVAR();
+        case "mkExcluir":
+          return MK_EXCLUIR();
+        case "mkFechar":
+          return MK_FECHAR();
+        case "mkAbrir": {
+          const x = MK.itens.find((y) => y.id === mkAtual);
+          return MK_FECHAR(!0), x && ("reader" === I && Me(), le(x.pid, { para: x.a[0], via: "marcacao", marca: x.id }));
+        }
+        case "mkExport": {
+          const lk = document.createElement("a");
+          return (
+            (lk.href = URL.createObjectURL(new Blob([MK_TEXTO()], { type: "text/plain;charset=utf-8" }))),
+            (lk.download = `caderno-de-estudo-${new Date().toISOString().slice(0, 10)}.txt`),
+            document.body.append(lk),
+            lk.click(),
+            lk.remove(),
+            setTimeout(() => URL.revokeObjectURL(lk.href), 2e3),
+            T_("caderno_exportar", { n: MK.itens.length }),
+            void Ue("Caderno salvo")
+          );
+        }
+      }
       if (o.ref) {
         const [t, n] = o.ref.split("|");
         return (async function (t, s, o) {
@@ -1514,9 +1846,14 @@
       }
       if (o.pick)
         return (function (e) {
-          U.has(e) ? U.delete(e) : U.add(e), V();
+          const entra = !U.has(e);
+          entra ? U.add(e) : U.delete(e), V();
           const t = document.querySelector(`[data-pick="${e}"]`);
-          t && t.focus();
+          // anima só o livro tocado: ele sai da estante e a capa se abre (ou volta)
+          t &&
+            (t.focus({ preventScroll: !0 }),
+            (t.dataset.anim = entra ? "in" : "out"),
+            setTimeout(() => t.isConnected && delete t.dataset.anim, 1500));
         })(o.pick);
       if (void 0 !== o.focus)
         return (function () {
@@ -1669,6 +2006,7 @@
                 escolhidos: b.sel,
                 recentes: k,
                 diario: (diSalvar(), DI),
+                marcacoes: MK,
               },
               t = document.createElement("a");
             (t.href = URL.createObjectURL(
@@ -1732,7 +2070,7 @@
     document.addEventListener("pointerup", (e) => {
       const t = qe;
       if (((qe = null), !t || !Ee || !e.isPrimary)) return;
-      if (e.target.closest(".ref,.sheet,.selpill")) return;
+      if (e.target.closest(".ref,.sheet,.selpill,.hl")) return;
       const s = window.getSelection ? String(window.getSelection()) : "";
       !t.moved && performance.now() - t.t < 500 && !s && Pe();
     }),
@@ -1747,6 +2085,8 @@
       { passive: !0, capture: !0 },
     ),
     document.addEventListener("keydown", (t) => {
+      if (("Enter" === t.key || " " === t.key) && t.target.matches && t.target.matches("mark.hl")) return t.preventDefault(), MK_EDITAR(t.target.dataset.hl);
+      if ("Escape" === t.key && !e("mkSheet").hidden) return MK_FECHAR();
       if ("Escape" === t.key && !e("shareSheet").hidden) return ye();
       if (e("shareSheet").hidden) {
         if ("Escape" === t.key && !e("refSheet").hidden) return he();
@@ -1831,6 +2171,12 @@
     e("bookFilter").addEventListener("change", ee),
     e("sortFilter").addEventListener("change", ee),
     e("progBook").addEventListener("change", ne),
+    e("mkSearch").addEventListener("input", () => {
+      clearTimeout(mkBuscaT), (mkBuscaT = setTimeout(MK_LISTA, 160));
+    }),
+    e("mkBook").addEventListener("change", MK_LISTA),
+    e("mkTema").addEventListener("change", MK_LISTA),
+    ["pointerdown", "mousedown"].forEach((ev) => e("selPill").addEventListener(ev, (x) => x.preventDefault())),
     e("telemetriaOpt").addEventListener("change", (ev) => {
       window.LE_T && (window.LE_T.desativar(!ev.target.checked), Ue(ev.target.checked ? "Obrigado! Estatísticas anônimas ativadas" : "Estatísticas desativadas e apagadas deste aparelho"));
     }),
@@ -1892,6 +2238,11 @@
             e.diario.inicio && e.diario.inicio < DI.inicio && (DI.inicio = e.diario.inicio);
             (diSujo = !0), diSalvar();
           }
+          if (e.marcacoes && Array.isArray(e.marcacoes.itens)) {
+            const ja = new Set(MK.itens.map((x) => x.id));
+            for (const x of e.marcacoes.itens) MK_OK(x) && !ja.has(x.id) && MK.itens.push(x);
+            MK_SALVAR();
+          }
           T_("importar", { livros: s });
           F(),
             Ue(
@@ -1922,5 +2273,28 @@
     document.querySelectorAll("[data-demo]").forEach((x) => {
       (x.dataset.demo = DEMO ? "off" : "on"), (x.textContent = DEMO ? "Sair da demonstração" : "Ver com leitor de exemplo");
     }),
+    DEMO &&
+      !MK.itens.length &&
+      h(u.get("ese"))
+        .then((tx) => {
+          const cfg = [
+            [3, "ouro", "A fé raciocinada é a que encara a razão face a face.", ["fé", "razão"]],
+            [8, "verde", "", ["caridade"]],
+            [15, "azul", "Reler antes do estudo de quinta-feira.", ["estudo em grupo"]],
+            [22, "rosa", "Não entendi bem a relação com o capítulo anterior — perguntar no grupo.", []],
+            [40, "ouro", "", ["caridade", "perdão"]],
+          ];
+          for (const [ix, cor, nota, temas] of cfg) {
+            const ps = u.get("ese").passages[ix],
+              par = tx[ps.idx][0],
+              k = par.findIndex((x) => "string" == typeof x && x.length > 90);
+            if (k < 0) continue;
+            const txt = par[k],
+              fim = Math.min(txt.length, Math.max(60, (txt.indexOf(". ", 50) + 1) || 180));
+            MK.itens.push({ id: "demo" + ix, pid: ps.id, a: [k, 0], b: [k, fim], texto: txt.slice(0, fim).trim(), cor, nota, temas, em: Date.now() - ix * 36e5 * 7, ed: Date.now() - ix * 36e5 * 7 });
+          }
+          MK_SALVAR();
+        })
+        .catch(() => {}),
     window.LE_T && window.LE_T.pronto({ livros: b.sel.length, lidas: d.reduce((acc, x) => acc + w[x.id].size, 0) > 0, demo: DEMO });
 })();

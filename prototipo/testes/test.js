@@ -1,8 +1,10 @@
 // Suíte de testes do protótipo — uso: node test.js <rodada>
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const {open}=require('./lib.js');const {core}=require('./core.js');
-const ROOT=path.resolve(__dirname,'../..');const ORIG='http://site.test/';const PROTO='http://site.test/prototipo/';
+const ROOT=path.resolve(__dirname,'../..');const ORIG='http://site.test/prototipo/testes/.original/';const OFICIAL='http://site.test/';const PROTO='http://site.test/prototipo/';
 const RODADA=process.argv[2]||'x';const OUT=path.join(__dirname,'resultados');fs.mkdirSync(OUT,{recursive:true});
+// site anterior (antes desta versão) para comparação: vem do histórico do git
+{const dir=path.join(ROOT,'prototipo/testes/.original');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'index.html'),require('child_process').execSync('git show ae826d4:index.html',{cwd:ROOT,maxBuffer:64e6}))}
 const C=core(fs.readFileSync(ROOT+'/index.html','utf8'));
 const LIVRO={};for(const m of C.meta){LIVRO[m.id]=[];m.c.forEach((c,ci)=>c.s.forEach((s,si)=>LIVRO[m.id].push(`${m.id}-${ci}-${si}`)))}
 const AXE=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
@@ -194,7 +196,7 @@ await T('F1 sem rolagem horizontal em 360/390/768/1280 px, 4 temas, todas as tel
   const prob=[];for(const w of [360,390,768,1280]){const {ctx}=await open(ROOT,{browser,vp:{width:w,height:800}});await ctx.addInitScript(()=>{try{sessionStorage.setItem('leituraEspirita.demo','1')}catch(e){}});
     const p=await ctx.newPage();p.on('pageerror',e=>ERR.push(e.message));await p.goto(PROTO);await p.waitForSelector('#shelf .spine');
     for(const tema of ['claro','sepia','escuro','noturno']){await p.evaluate(t=>{document.documentElement.dataset.theme=t},tema);
-      for(const v of ['shelf','home','passages','chapters','progress','reader']){
+      for(const v of ['shelf','home','passages','chapters','study','progress','reader']){
         if(v==='reader'){await p.evaluate(()=>document.querySelector('[data-view=home]').click());await p.click('#drawCard [data-draw]');await p.waitForSelector('#bookText p:not(.loading)')}
         else if(v==='shelf')await p.evaluate(()=>document.querySelector('.brand').click());
         else{if(v==='home'){await p.click('#startBtn')}await p.evaluate(x=>document.querySelector(`[data-view=${x}]`).click(),v)}
@@ -212,7 +214,8 @@ await T('F3 acessibilidade (axe): sem violações graves em estante, início, pr
 await T('F4 nenhum erro de JavaScript em toda a rodada',async()=>{eq(ERR.filter(e=>!e.includes('erro de teste')),[],'erros')});
 await T('F5 textos dos livros idênticos ao site oficial',async()=>{
   const a=fs.readFileSync(ROOT+'/index.html','latin1'),b=fs.readFileSync(ROOT+'/prototipo/index.html','latin1');
-  for(const id of ['z-core','z-le','z-lm','z-ese','z-ci','z-ge']){const re=new RegExp(`<script type="text/plain" id="${id}"[^>]*>[\\s\\S]*?</script>`);eq(a.match(re)[0]===b.match(re)[0],true,id)}});
+  const o=fs.readFileSync(ROOT+'/prototipo/testes/.original/index.html','latin1');
+  for(const id of ['z-core','z-le','z-lm','z-ese','z-ci','z-ge']){const re=new RegExp(`<script type="text/plain" id="${id}"[^>]*>[\\s\\S]*?</script>`);eq(a.match(re)[0]===b.match(re)[0],true,id);eq(o.match(re)[0]===a.match(re)[0],true,'oficial×anterior '+id)}});
 // ================= G. CASOS-LIMITE =================
 await T('G1 leitor que terminou tudo (639/639): conclusão, marcos e sorteio',async()=>{
   const s={'leituraEspirita.prefs':JSON.stringify({sel:['le','lm','ese','ci','ge']}),'leituraEspirita.dados':'4','leituraEspirita.migrado':'true'};
@@ -235,6 +238,63 @@ await T('G4 iPhone emulado: estante, leitura e progresso sem erros',async()=>{
   await p.tap('[data-pick="ese"]');await p.tap('#startBtn');await p.tap('#drawCard [data-draw]');await p.waitForSelector('#bookText p:not(.loading)');await p.tap('#readerMark');
   await p.evaluate(()=>history.back());await p.waitForTimeout(300);await p.tap('.tabbar [data-view=progress]');ok(await p.isVisible('#journeyHero .ring'),'progresso');
   const sw=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);ok(sw<=1,'transborda '+sw);eq(errs,[],'erros');await ctx.close()});
+// ================= H. ANIMAÇÃO, MARCAÇÕES E VERSÃO OFICIAL =================
+async function selecionar(p,ini,fim,par){return p.evaluate(([ini,fim,par])=>{const ps=[...document.querySelectorAll('#bookText > p')];const el=par!=null?document.querySelector('#bookText').children[par]:ps.find(x=>x.textContent.length>ini+fim+20);
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let pos=0,n,sN,sO,eN,eO;while((n=tw.nextNode())){const L=n.data.length;if(sN==null&&pos+L>ini){sN=n;sO=ini-pos}if(pos+L>=fim){eN=n;eO=fim-pos;break}pos+=L}
+  const r=document.createRange();r.setStart(sN,sO);r.setEnd(eN,eO);const s=getSelection();s.removeAllRanges();s.addRange(r);document.dispatchEvent(new Event('selectionchange'));
+  return {par:[...document.querySelector('#bookText').children].indexOf(el),texto:String(s)}},[ini,fim,par])}
+await T('H1 animação ao escolher e desescolher um livro (e respeita "reduzir movimento")',async()=>{
+  const ctx=await ctxCom({});const p=await pagina(ctx,PROTO,ERR);await p.click('[data-pick="le"]');eq(await p.getAttribute('[data-pick="le"]','data-anim'),'in','anima entrada');
+  const ani=await p.evaluate(()=>document.querySelector('[data-pick="le"] .art').getAnimations().length);ok(ani>0,'capa animando');await p.waitForTimeout(1700);
+  ok(!(await p.getAttribute('[data-pick="le"]','data-anim')),'limpou');eq(await p.evaluate(()=>getComputedStyle(document.querySelector('[data-pick="le"] .art')).opacity),'1','capa visível');
+  await p.click('[data-pick="le"]');eq(await p.getAttribute('[data-pick="le"]','data-anim'),'out','anima saída');await ctx.close();
+  const c2=await ctxCom({},{ctx:{reducedMotion:'reduce'}});const q=await pagina(c2,PROTO,ERR);await q.click('[data-pick="ge"]');await q.waitForTimeout(50);eq(await q.evaluate(()=>getComputedStyle(document.querySelector('[data-pick="ge"] .art')).opacity),'1','sem animação');await c2.close()});
+await T('H2 destacar trecho: barra aparece, cria marcação, salva e reaparece ao reabrir',async()=>{
+  const ctx=await ctxCom(seedAtual());const p=await pagina(ctx,PROTO,ERR);await p.click('#startBtn');await p.click('#drawCard [data-draw]');await p.waitForSelector('#bookText p:not(.loading)');const pid=await p.getAttribute('#bookText','data-pid');
+  const sel=await selecionar(p,4,70);await p.waitForSelector('#selPill:not([hidden])');const box=await p.locator('#selPill').boundingBox();ok(box.x>=0&&box.x+box.width<=1280,'barra dentro da tela');
+  await p.click('[data-hl-cor="azul"]');await p.waitForTimeout(200);eq(await p.locator('#bookText mark.hl[data-cor="azul"]').count()>0,true,'marcou');
+  const txt=await p.evaluate(()=>[...document.querySelectorAll('#bookText mark.hl')].map(m=>m.textContent).join(''));eq(txt.replace(/\s+/g,' ').trim(),sel.texto.replace(/\s+/g,' ').trim(),'texto exato');
+  const mk=JSON.parse((await dump(p))['leituraEspirita.marcacoes']);eq(mk.itens.length,1,'gravou');eq(mk.itens[0].pid,pid,'passagem');ok((await p.textContent('#rMarks')).includes('1 marcação'),'contador');
+  await p.reload();await p.waitForSelector('#shelf .spine');await p.click('#startBtn');await p.evaluate(()=>document.querySelector('[data-view=study]').click());await p.click('[data-mk-abrir]');await p.waitForSelector('#bookText mark.hl');
+  eq((await p.evaluate(()=>[...document.querySelectorAll('#bookText mark.hl')].map(m=>m.textContent).join(''))).replace(/\s+/g,' ').trim(),sel.texto.replace(/\s+/g,' ').trim(),'reaplicou igual');
+  // histórico antigo intacto
+  const d=await dump(p);eq(JSON.parse(d['leituraEspirita.progresso.le']).read.length,23,'progresso intacto');await ctx.close()});
+await T('H3 nota, temas, cor, filtros do caderno, exclusão em dois passos',async()=>{
+  const ctx=await ctxCom({});const p=await pagina(ctx,PROTO,ERR);await p.click('[data-pick="ese"]');await p.click('#startBtn');await p.evaluate(()=>document.querySelector('[data-view=study]').click());
+  ok((await p.textContent('#mkList')).includes('caderno ainda está vazio'),'estado vazio');await p.evaluate(()=>document.querySelector('[data-view=home]').click());
+  await p.click('#drawCard [data-draw]');await p.waitForSelector('#bookText p:not(.loading)');await selecionar(p,2,40);await p.click('[data-hl-nota]');await p.waitForSelector('#mkSheet:not([hidden])');
+  await p.fill('#mkNota','Minha nota de estudo');await p.fill('#mkTemas','caridade,  Caridade , fé');await p.click('[data-mk-cor="rosa"]');await p.click('#mkSalvar');
+  const x=JSON.parse((await dump(p))['leituraEspirita.marcacoes']).itens[0];eq(x.temas,['caridade','fé'],'temas sem repetição');eq(x.cor,'rosa','cor');eq(x.nota,'Minha nota de estudo','nota');
+  ok(await p.locator('#bookText mark.hl[data-nota]').count()>0,'sublinhado de nota');
+  await selecionar(p,60,120);await p.click('[data-hl-cor="verde"]');await p.evaluate(()=>document.querySelector('[data-view=study]').click());await p.waitForSelector('.mk-item');eq(await p.locator('.mk-item').count(),2,'2 no caderno');
+  await p.click('[data-mk-filtro-cor="verde"]');eq(await p.locator('.mk-item').count(),1,'filtro cor');await p.click('[data-mk-filtro-cor=""]');
+  await p.click('.mk-temas [data-mk-tema="fé"]');eq(await p.locator('.mk-item').count(),1,'filtro tema');await p.selectOption('#mkTema','');
+  await p.fill('#mkSearch','nota de estudo');await p.waitForTimeout(300);eq(await p.locator('.mk-item').count(),1,'busca');await p.fill('#mkSearch','');await p.waitForTimeout(300);
+  await p.locator('[data-mk-edit]').first().click();await p.click('#mkExcluir');ok(!(await p.isHidden('#mkSheet')),'pede confirmação');await p.click('#mkExcluir');await p.waitForTimeout(200);eq(await p.locator('.mk-item').count(),1,'excluiu');
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#mkExport')]);const tx=fs.readFileSync(await dl.path(),'utf8');ok(tx.includes('CADERNO DE ESTUDO'),'caderno exportado');await ctx.close()});
+await T('H4 marcações vão no exportar e voltam no importar (somando, sem duplicar)',async()=>{
+  const ctx=await ctxCom({});const p=await pagina(ctx,PROTO,ERR);await p.click('[data-pick="le"]');await p.click('#startBtn');await p.click('#drawCard [data-draw]');await p.waitForSelector('#bookText p:not(.loading)');
+  await selecionar(p,0,30);await p.click('[data-hl-cor="ouro"]');await p.evaluate(()=>document.querySelector('[data-view=progress]').click());const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#exportBtn')]);const fp=await dl.path();
+  ok(JSON.parse(fs.readFileSync(fp,'utf8')).marcacoes.itens.length===1,'no arquivo');
+  const c2=await ctxCom({});const q=await pagina(c2,PROTO,ERR);await q.click('[data-pick="le"]');await q.click('#startBtn');await q.evaluate(()=>document.querySelector('[data-view=progress]').click());
+  await q.setInputFiles('#importFile',fp);await q.waitForTimeout(300);await q.setInputFiles('#importFile',fp);await q.waitForTimeout(300);eq(JSON.parse((await dump(q))['leituraEspirita.marcacoes']).itens.length,1,'sem duplicar');
+  const c3=await ctxCom({});const o=await pagina(c3,ORIG);await o.click('[data-pick="le"]');await o.click('#startBtn');await o.evaluate(()=>document.querySelector('[data-view=progress]').click());await o.setInputFiles('#importFile',fp);await o.waitForTimeout(300);
+  ok((await o.textContent('#toast')).includes('importado'),'site anterior aceita o arquivo novo');await ctx.close();await c2.close();await c3.close()});
+await T('H5 marcação inválida no armazenamento é preservada e ignorada',async()=>{
+  const s=seedAtual();s['leituraEspirita.marcacoes']=JSON.stringify({v:1,itens:[{id:'x',pid:'nao-existe',a:[0,0],b:[0,5],texto:'x',cor:'ouro'},{lixo:1}]});
+  const ctx=await ctxCom(s);const errs=[];const p=await pagina(ctx,PROTO,errs);await p.click('#startBtn');await p.evaluate(()=>document.querySelector('[data-view=study]').click());ok((await p.textContent('#mkList')).includes('vazio'),'ignorou');
+  await p.evaluate(()=>document.querySelector('[data-view=home]').click());await p.click('#drawCard [data-draw]');await p.waitForSelector('#bookText p:not(.loading)');await selecionar(p,0,20);await p.click('[data-hl-cor="ouro"]');
+  eq(JSON.parse((await dump(p))['leituraEspirita.marcacoes']).itens.length,3,'manteve as 2 inválidas + nova');eq(errs,[],'erros');await ctx.close()});
+await T('H6 versão oficial: sem faixa de protótipo, com app instalável, mesmo histórico',async()=>{
+  const s=seedAtual();const ctx=await ctxCom(s);const errs=[];const p=await pagina(ctx,OFICIAL,errs);ok(!(await p.locator('.proto-flag').count()),'sem faixa');
+  ok(await p.locator('link[rel=manifest]').count()===1,'manifest');eq(await p.evaluate(()=>window.LE_PROTO),false,'modo oficial');await p.click('#startBtn');eq(await p.textContent('#stRead'),'83','histórico');
+  eq(semNovas(await dump(p)),Object.fromEntries(Object.entries(s).sort()),'chaves intactas');const sw=fs.readFileSync(ROOT+'/sw.js','utf8');ok(sw.includes("leitura-espirita-v12"),'cache novo');eq(errs,[],'erros');await ctx.close()});
+await T('H7 acessibilidade (axe) do caderno e da janela de nota, claro e escuro',async()=>{
+  const viol=[];const {ctx}=await open(ROOT,{browser});await ctx.addInitScript(()=>{try{sessionStorage.setItem('leituraEspirita.demo','1')}catch(e){}});const p=await ctx.newPage();await p.goto(PROTO);await p.waitForSelector('#shelf .spine');await p.click('#startBtn');await p.waitForTimeout(1200);
+  const run=async(nome)=>{await p.waitForTimeout(700);await p.addScriptTag({content:AXE});const r=await p.evaluate(async()=>{const r=await axe.run(document,{resultTypes:['violations'],runOnly:['wcag2a','wcag2aa']});return r.violations.filter(v=>v.impact==='critical'||v.impact==='serious').map(v=>v.id+'('+v.nodes.length+'): '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(', '))});r.forEach(x=>viol.push(nome+' → '+x))};
+  for(const tema of ['claro','escuro']){await p.evaluate(t=>{document.documentElement.dataset.theme=t},tema);await p.evaluate(()=>document.querySelector('[data-view=study]').click());await p.waitForSelector('.mk-item');await run(tema+' caderno');
+    await p.locator('[data-mk-edit]').first().click();await p.waitForSelector('#mkSheet:not([hidden])');await run(tema+' nota');await p.click('#mkFechar')}
+  await ctx.close();eq(viol,[],'violações')});
 await browser.close();
 const f=res.filter(r=>!r.ok);fs.writeFileSync(path.join(OUT,`rodada-${RODADA}.json`),JSON.stringify(res,null,1));
 console.log(`\nRodada ${RODADA}: ${res.length-f.length}/${res.length} passaram`);f.forEach(r=>console.log(' ✗ '+r.nome+'\n    '+r.erro));

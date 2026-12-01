@@ -1,6 +1,13 @@
-# Protótipo — Leitura Espírita premium
+# Leitura Espírita — versão premium
 
-Versão para **aprovação**. O site oficial (`/index.html`, `sw.js`, `manifest.webmanifest`) **não foi alterado**.
+O código-fonte fica em `prototipo/src/`. O `build.py` gera:
+- `prototipo/index.html` — protótipo (faixa “PROTÓTIPO”, modo de demonstração);
+- `index.html` e `painel.html` na raiz — **versão oficial** (`python3 prototipo/build.py --oficial`).
+
+Nesta versão também entraram: **animação ao escolher um livro** (a lombada sai da estante e a capa se
+abre) e **marcações de estudo** (destacar trechos em 4 cores, nota, temas, aba *Estudo* com busca e
+filtros, exportar o caderno em texto). Marcações ficam na chave nova `leituraEspirita.marcacoes`,
+vão junto no “Exportar progresso” e são somadas (sem duplicar) no “Importar”.
 
 ## Como ver
 
@@ -38,20 +45,19 @@ Versão para **aprovação**. O site oficial (`/index.html`, `sw.js`, `manifest.
    gravidade, alertas automáticos, buscas sem resultado e exportação CSV.
 5. **Correção**: o aviso “não foi possível salvar” era apagado na hora pela mensagem “Marcada como lida”.
 
-## Para implementar oficialmente (depois da aprovação)
+## Estatísticas no servidor (opcional, ainda não ligado)
 
+Sem servidor, as estatísticas ficam só no aparelho de cada leitor. Para ver os dados de todos:
 1. Criar o projeto Supabase e rodar `supabase/telemetria.sql`; cadastrar o seu usuário em `admins`.
-2. Preencher `endpoint` e `chave` (chave pública) em `src/head.html`.
-3. Gerar a versão final com `python3 prototipo/build.py --out . --asset ''` ajustando `proto=False`
-   (sem faixa de protótipo, com manifest) e trocar `CACHE` em `sw.js` para forçar a atualização.
-4. Rodar os testes novamente.
+2. Preencher `endpoint` e `chave` (chave pública) em `src/head.html` e gerar de novo com `--oficial`.
+3. Trocar `CACHE` em `sw.js` a cada nova versão publicada.
 
 ## Testes
 
-`prototipo/testes/test.js` (Playwright + axe-core): 39 verificações — preservação de dados
+`prototipo/testes/test.js` (Playwright + axe-core): 46 verificações — preservação de dados
 (comparando com o site original), todas as funções, recursos novos, telemetria, painel,
 responsividade em 360/390/768/1280 px nos 4 temas, acessibilidade WCAG AA e casos-limite.
-Resultados das 8 rodadas em `prototipo/relatorio/`.
+Inclui animação, marcações e a versão oficial, comparando com o site anterior (tirado do histórico do git). Resultados das 18 rodadas em `prototipo/relatorio/`.
 
 ```
 cd prototipo/testes && npm i playwright axe-core && node test.js 9

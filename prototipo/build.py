@@ -30,7 +30,7 @@ def blocos_de_dados():
     return dados
 
 
-def montar(out_dir, asset, proto=True, versao="protótipo de 30/11/2026"):
+def montar(out_dir, asset, proto=True, versao="protótipo de 01/12/2026"):
     os.makedirs(out_dir, exist_ok=True)
     css = ler("app.css").replace("__ASSET__", asset)
     tel = ler("telemetria.js")
@@ -73,7 +73,12 @@ if __name__ == "__main__":
     ap.add_argument("--out", default=AQUI)
     ap.add_argument("--asset", default="../")
     ap.add_argument("--copiar-assets", action="store_true")
+    ap.add_argument("--oficial", action="store_true", help="gera o site de produção na raiz do repositório")
     a = ap.parse_args()
+    if a.oficial:
+        h, n = montar(RAIZ, "", proto=False, versao="de 01/12/2026")
+        print(f"oficial  {n/1e6:.2f} MB  dados sha256={h[:16]}")
+        raise SystemExit
     h, n = montar(a.out, a.asset)
     if a.copiar_assets:
         for pasta in ("covers", "icons"):
