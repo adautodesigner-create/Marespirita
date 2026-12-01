@@ -1335,24 +1335,12 @@ body.reader-open .proto-flag + .topbar { padding-top: env(safe-area-inset-top); 
 /* ---------- Animação: escolher um livro ---------- */
 @keyframes spineIn { 0% { transform: translateX(0); } 45% { transform: translateX(18px) scale(1.015); } 100% { transform: translateX(12px); } }
 @keyframes spineOut { 0% { transform: translateX(12px); } 100% { transform: translateX(0); } }
-@keyframes coverOpen {
-  0% { opacity: 0; transform: perspective(700px) rotateY(-78deg); filter: brightness(0.55); }
-  60% { opacity: 1; filter: brightness(1.12); }
-  100% { opacity: 1; transform: none; filter: none; }
-}
-@keyframes coverClose {
-  0% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: perspective(700px) rotateY(-78deg); filter: brightness(0.55); }
-}
-@keyframes sheen { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 0; background-position: -40% 0; } }
-@keyframes ckPop { 0% { transform: scale(0.4); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
-.spine .art { transform-origin: left center; }
+@keyframes coverOpen { from { opacity: 0; } to { opacity: 1; } }
+@keyframes coverClose { from { opacity: 1; } to { opacity: 0; } }
 .spine[data-anim="in"] { animation: spineIn 0.75s var(--ease) both; }
 .spine[data-anim="out"] { animation: spineOut 0.5s var(--ease) both; }
-.spine[data-anim="in"] .art { animation: coverOpen 1s var(--ease) both; }
-.spine[data-anim="out"] .art { animation: coverClose 0.55s ease-in both; }
-.spine[data-anim="in"]::before { animation: sheen 1.1s 0.35s ease-out both; }
-.spine[data-anim="in"] .ck { animation: ckPop 0.45s 0.2s var(--ease) both; }
+.spine[data-anim="in"] .art { animation: coverOpen 0.6s ease-out both; }
+.spine[data-anim="out"] .art { animation: coverClose 0.45s ease-in both; }
 @media (min-width: 760px) {
   @keyframes spineIn {
     0% { transform: translateY(0); }
