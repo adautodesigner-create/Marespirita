@@ -1,0 +1,197 @@
+[
+ {
+  "nome": "A1 histórico atual: chaves antigas ficam byte a byte iguais ao abrir",
+  "ok": true,
+  "ms": 924
+ },
+ {
+  "nome": "A2 cópia de segurança criada com os valores exatos e nunca sobrescrita",
+  "ok": true,
+  "ms": 1448
+ },
+ {
+  "nome": "A3 histórico atual: números mostrados batem com os dados",
+  "ok": true,
+  "ms": 1123
+ },
+ {
+  "nome": "A4 migração legado v1/v2 (Evangelho antigo) idêntica à do site original",
+  "ok": true,
+  "ms": 1549
+ },
+ {
+  "nome": "A4 migração formato v3 idêntica à do site original",
+  "ok": true,
+  "ms": 1621
+ },
+ {
+  "nome": "A5 o que o protótipo grava continua legível pelo site original",
+  "ok": true,
+  "ms": 3668
+ },
+ {
+  "nome": "A6 modo demonstração não toca no armazenamento real",
+  "ok": true,
+  "ms": 3886
+ },
+ {
+  "nome": "A7 exportar no protótipo → importar no original (e vice-versa)",
+  "ok": true,
+  "ms": 4137
+ },
+ {
+  "nome": "A8 restaurar cópia automática devolve o histórico original",
+  "ok": true,
+  "ms": 2426
+ },
+ {
+  "nome": "B1 estante: escolher, escolher todos, começar",
+  "ok": true,
+  "ms": 714
+ },
+ {
+  "nome": "B2 sortear, ler, marcar e desmarcar",
+  "ok": true,
+  "ms": 1913
+ },
+ {
+  "nome": "B3 navegação entre passagens (botões e setas) e voltar do navegador",
+  "ok": true,
+  "ms": 70
+ },
+ {
+  "nome": "B4 letra, tema (4 temas) e tela cheia",
+  "ok": true,
+  "ms": 275
+ },
+ {
+  "nome": "B5 imagem para compartilhar desenha no canvas e troca formato",
+  "ok": true,
+  "ms": 839
+ },
+ {
+  "nome": "B6 remissão clicável abre e leva ao trecho",
+  "ok": true,
+  "ms": 3496
+ },
+ {
+  "nome": "B7 lista de passagens: busca, filtros, livro e ordenação",
+  "ok": true,
+  "ms": 3938
+ },
+ {
+  "nome": "B8 capítulos: expandir e abrir",
+  "ok": true,
+  "ms": 1923
+ },
+ {
+  "nome": "B9 continuar de onde parou",
+  "ok": true,
+  "ms": 3707
+ },
+ {
+  "nome": "B10 zerar um livro e importar arquivo inválido",
+  "ok": true,
+  "ms": 1475
+ },
+ {
+  "nome": "C1 diário registra a marcação de hoje e a data",
+  "ok": true,
+  "ms": 1890
+ },
+ {
+  "nome": "C2 tempo de leitura é contado só com o leitor ativo",
+  "ok": true,
+  "ms": 12070
+ },
+ {
+  "nome": "C3 sequência de dias, calendário, semana, mapa e marcos",
+  "ok": true,
+  "ms": 2934
+ },
+ {
+  "nome": "C4 diário corrompido não quebra o site",
+  "ok": true,
+  "ms": 909
+ },
+ {
+  "nome": "D1 eventos locais: sessão, pronto, telas, abrir, marcar, leitura",
+  "ok": true,
+  "ms": 8
+ },
+ {
+  "nome": "D2 detecta erro de JavaScript e cliques repetidos",
+  "ok": true,
+  "ms": 847
+ },
+ {
+  "nome": "D3 desativar apaga e para o registro; reativar volta",
+  "ok": true,
+  "ms": 2333
+ },
+ {
+  "nome": "D4 respeita \"Não rastrear\" do navegador",
+  "ok": true,
+  "ms": 1551
+ },
+ {
+  "nome": "D5 envio em lote para o servidor (Supabase) no formato da tabela",
+  "ok": true,
+  "ms": 11294
+ },
+ {
+  "nome": "E1 painel: demonstração, este aparelho, períodos e CSV",
+  "ok": true,
+  "ms": 625
+ },
+ {
+  "nome": "E2 painel: login no servidor (senha errada e certa) e leitura dos eventos",
+  "ok": true,
+  "ms": 983
+ },
+ {
+  "nome": "F1 sem rolagem horizontal em 360/390/768/1280 px, 4 temas, todas as telas",
+  "ok": true,
+  "ms": 40822
+ },
+ {
+  "nome": "F2 painel sem rolagem horizontal no celular",
+  "ok": true,
+  "ms": 488
+ },
+ {
+  "nome": "F3 acessibilidade (axe): sem violações graves em estante, início, progresso, leitor e painel",
+  "ok": true,
+  "ms": 11443
+ },
+ {
+  "nome": "F4 nenhum erro de JavaScript em toda a rodada",
+  "ok": true,
+  "ms": 0
+ },
+ {
+  "nome": "F5 textos dos livros idênticos ao site oficial",
+  "ok": true,
+  "ms": 5
+ },
+ {
+  "nome": "G1 leitor que terminou tudo (639/639): conclusão, marcos e sorteio",
+  "ok": true,
+  "ms": 867
+ },
+ {
+  "nome": "G2 progresso corrompido não derruba o site e não é apagado",
+  "ok": true,
+  "ms": 860
+ },
+ {
+  "nome": "G3 armazenamento cheio: avisa o leitor e registra o problema",
+  "ok": true,
+  "ms": 3362
+ },
+ {
+  "nome": "G4 iPhone emulado: estante, leitura e progresso sem erros",
+  "ok": true,
+  "ms": 3230
+ }
+]

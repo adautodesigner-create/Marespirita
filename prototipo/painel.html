@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel de uso — Leitura Espírita</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%231f3c35'/%3E%3Cpath%20d='M16%206l2.6%207.4L26%2016l-7.4%202.6L16%2026l-2.6-7.4L6%2016l7.4-2.6z'%20fill='%23f0dfb9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&display=swap">
+<script>try{var t=(JSON.parse(localStorage.getItem("leituraEspirita.prefs")||"{}")||{}).theme;if(t==="escuro"||t==="noturno")document.documentElement.dataset.theme="dark";else if(t==="claro"||t==="sepia")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3efe6;--paper:#fbf9f4;--paper2:#f4f0e6;--ink:#1b1f1d;--muted:#5f6159;--line:#e2dccd;--line2:#d3cab5;
+  --accent:#1f3c35;--accent-ink:#fbf7ec;--gold:#8a6630;
+  --s1:#e3ebe4;--s2:#a9c3b4;--s3:#5f8f7c;--s4:#2e5c4e;--s5:#1f3c35;
+  --bar:#2e5c4e;--bar2:#a9c3b4;
+  --good:#2a6e45;--warn:#7a5300;--serious:#963f10;--crit:#a3231b;
+  --good-bg:#e6f0e8;--warn-bg:#f6edd5;--serious-bg:#f8e6da;--crit-bg:#f7e1de;
+  --display:"EB Garamond",Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){
+  color-scheme:dark;--bg:#0f1513;--paper:#151d1a;--paper2:#1a2420;--ink:#e6e9e4;--muted:#9aa69f;--line:#26322e;--line2:#33433d;
+  --accent:#9fd0bd;--accent-ink:#0d1714;--gold:#d8b673;
+  --s1:#1c2824;--s2:#24443a;--s3:#2f6b57;--s4:#4f9a80;--s5:#9fd0bd;--bar:#6fb39b;--bar2:#2f6b57;
+  --good:#7fcf9c;--warn:#e0b54f;--serious:#f0915a;--crit:#f08a80;
+  --good-bg:#1b3027;--warn-bg:#352c14;--serious-bg:#3a2417;--crit-bg:#3a1f1d;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#0f1513;--paper:#151d1a;--paper2:#1a2420;--ink:#e6e9e4;--muted:#9aa69f;--line:#26322e;--line2:#33433d;
+  --accent:#9fd0bd;--accent-ink:#0d1714;--gold:#d8b673;
+  --s1:#1c2824;--s2:#24443a;--s3:#2f6b57;--s4:#4f9a80;--s5:#9fd0bd;--bar:#6fb39b;--bar2:#2f6b57;
+  --good:#7fcf9c;--warn:#e0b54f;--serious:#f0915a;--crit:#f08a80;
+  --good-bg:#1b3027;--warn-bg:#352c14;--serious-bg:#3a2417;--crit-bg:#3a1f1d;}
+[data-book="le"]{--bk:#2f3f78}[data-book="lm"]{--bk:#653a6a}[data-book="ese"]{--bk:#22594a}[data-book="ci"]{--bk:#873131}[data-book="ge"]{--bk:#87621a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
+p{margin:0}
+.wrap{width:min(1240px,100% - 32px);margin:auto;padding:28px 0 60px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
+.eyebrow{font:600 .68rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+header.top h1{font-size:clamp(2rem,5vw,2.9rem);font-weight:500;margin-top:8px}
+header.top p{color:var(--muted);margin-top:6px;max-width:70ch}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 6px}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:var(--paper2);border:1px solid var(--line);gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:99px;font:600 .82rem var(--sans);color:var(--muted);cursor:pointer;min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:var(--paper);font:600 .82rem var(--sans);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.note{font-size:.82rem;color:var(--muted);padding:10px 14px;border-radius:6px;background:var(--paper2);border:1px solid var(--line);margin:10px 0 0}
+.note b{color:var(--ink)}
+.grid{display:grid;gap:16px;margin-top:18px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.card{grid-column:span 12;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px;min-width:0}
+.card h2{font-size:1.45rem;font-weight:600}
+.card .sub{color:var(--muted);font-size:.82rem;margin-top:3px}
+.card .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
+@media(min-width:900px){.c6{grid-column:span 6}.c4{grid-column:span 4}.c8{grid-column:span 8}.c7{grid-column:span 7}.c5{grid-column:span 5}}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;background:var(--paper);margin-top:18px}
+.kpi{padding:16px 18px;min-width:0}
+.kpi+.kpi{border-left:1px solid var(--line)}
+.kpi strong{display:block;font:600 2.1rem/1 var(--display);font-variant-numeric:lining-nums tabular-nums}
+.kpi span{display:block;font-size:.76rem;color:var(--muted);margin-top:6px}
+.kpi small{display:block;font-size:.72rem;margin-top:3px;color:var(--muted)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi:nth-child(4){border-left:0}.kpi:nth-child(n+4){border-top:1px solid var(--line)}}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(odd){border-left:0}.kpi:nth-child(4){border-left:1px solid var(--line)}.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+svg text{font:11px var(--sans);fill:var(--muted)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.gridl{stroke:var(--line);stroke-width:1}
+.hb{display:grid;gap:9px}
+.hb .r{display:grid;grid-template-columns:minmax(90px,220px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:.84rem;cursor:default}
+.hb .r .lb{display:flex;gap:8px;align-items:center;min-width:0}
+.hb .r .lb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .r .sw{width:6px;height:16px;border-radius:1px;background:var(--bk,var(--bar));flex:none}
+.hb .trk{height:12px;background:var(--paper2);border-radius:0 4px 4px 0;position:relative}
+.hb .fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.hb .fill.alt{background:var(--bar2)}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.hb .r:hover .fill{filter:brightness(1.15)}
+.legend{display:flex;gap:14px;font-size:.76rem;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.funnel .r{grid-template-columns:minmax(120px,190px) minmax(0,1fr) 120px}
+@media(max-width:600px){.probs .why code{word-break:break-all}.probs td,.probs th{padding:10px 6px}.probs th:nth-child(4),.probs td:nth-child(4){display:none}}
+@media(max-width:520px){.hb .r{grid-template-columns:minmax(80px,120px) minmax(0,1fr) 56px}.funnel .r{grid-template-columns:minmax(90px,120px) minmax(0,1fr) 104px}}
+.hb .v{white-space:nowrap}
+.mat{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:2px;font-size:.66rem;color:var(--muted)}
+.mat i{aspect-ratio:1;border-radius:2px;background:var(--s1);display:block}
+.mat .h{text-align:center}
+.mat span{align-self:center}
+.probs{width:100%;border-collapse:collapse;font-size:.84rem}
+.probs th{text-align:left;font:600 .7rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.probs td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.probs td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.probs .what{font-weight:600}
+.probs .why{color:var(--muted);font-size:.8rem;margin-top:2px}
+.sev{display:inline-flex;align-items:center;gap:6px;font:700 .68rem/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.sev svg{width:12px;height:12px}
+.sev.crit{color:var(--crit);background:var(--crit-bg)}.sev.serious{color:var(--serious);background:var(--serious-bg)}.sev.warn{color:var(--warn);background:var(--warn-bg)}.sev.good{color:var(--good);background:var(--good-bg)}
+.alerts{display:grid;gap:10px}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--paper2)}
+.alert p{font-size:.86rem}
+.alert p+p{color:var(--muted);font-size:.8rem;margin-top:2px}
+.list{list-style:none;margin:0;padding:0;font-size:.84rem}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.list li span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.list code{font-size:.78rem;color:var(--muted)}
+details.tbl{margin-top:12px;font-size:.8rem}
+details.tbl summary{cursor:pointer;color:var(--muted);font-weight:600}
+details.tbl table{border-collapse:collapse;margin-top:8px;width:100%}
+details.tbl td,details.tbl th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+details.tbl td:last-child,details.tbl th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font:500 .78rem/1.4 var(--sans);padding:8px 10px;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;max-width:240px}
+.tip b{font-weight:700}
+.tip.on{opacity:1}
+.empty{padding:30px;text-align:center;color:var(--muted);font-style:italic}
+.login{display:grid;gap:8px;max-width:420px;margin-top:12px}
+.login input{min-height:40px;padding:8px 12px;border:1px solid var(--line2);border-radius:4px;background:var(--paper);color:var(--ink);font:inherit}
+foot,.foot{display:block;margin-top:30px;color:var(--muted);font-size:.78rem;text-align:center}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><span class="eyebrow">Leitura Espírita · administração</span><h1>Painel de uso</h1><p>Acessos, áreas mais usadas e sinais de problemas vividos pelos leitores. Os dados são anônimos: um código aleatório por aparelho, sem nome, e-mail ou endereço.</p></div>
+    <a class="btn" href="index.html">← Voltar ao site</a>
+  </header>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Fonte dos dados"><button data-src="demo" aria-pressed="true">Demonstração</button><button data-src="local" aria-pressed="false">Este aparelho</button><button data-src="servidor" aria-pressed="false">Servidor</button></div>
+    <div class="seg" role="group" aria-label="Período"><button data-dias="7" aria-pressed="false">7 dias</button><button data-dias="30" aria-pressed="true">30 dias</button><button data-dias="90" aria-pressed="false">90 dias</button></div>
+    <button class="btn" id="baixar">Baixar eventos (CSV)</button>
+  </div>
+  <p class="note" id="srcNote"></p>
+  <div id="srvBox" hidden></div>
+  <div id="out"></div>
+  <span class="foot">Protótipo · os números em “Demonstração” são simulados para mostrar o painel funcionando.</span>
+</div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var LIVROS={le:"O Livro dos Espíritos",lm:"O Livro dos Médiuns",ese:"O Evangelho segundo o Espiritismo",ci:"O Céu e o Inferno",ge:"A Gênese"};
+var TELAS={shelf:"Estante (escolha dos livros)",home:"Início / Sortear",passages:"Lista de passagens",chapters:"Capítulos",progress:"Progresso",leitor:"Leitura de passagem"};
+var VIAS={sorteio:"Sorteio",lista:"Lista de passagens",continuar:"Continuar de onde parou",vizinha:"Anterior / próxima",remissao:"Remissão clicável",recentes:"Abertas recentemente",capitulos:"Capítulos",mosaico:"Mapa da leitura",proximo:"Sugestão de próximo passo",voltar:"Botão voltar"};
+var ICON={crit:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 9H1z" fill="currentColor"/></svg>',serious:'<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="currentColor"/></svg>',warn:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',good:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'};
+var SEVN={crit:"Crítico",serious:"Sério",warn:"Atenção",good:"Normal"};
+var PROB={
+  erro_js:{sev:"crit",o:"Erro de programação no navegador",a:"Algo quebrou no código. Veja a mensagem e o arquivo/linha abaixo, reproduza e corrija."},
+  texto_falhou:{sev:"crit",o:"O texto de um livro não abriu",a:"O leitor viu “Não foi possível abrir o texto”. Geralmente navegador antigo sem DecompressionStream."},
+  navegador_antigo:{sev:"serious",o:"Navegador desatualizado",a:"O site não conseguiu nem carregar a lista dos livros. Avaliar uma versão alternativa sem compressão."},
+  armazenamento:{sev:"serious",o:"Progresso não pôde ser salvo",a:"Navegação privada ou memória cheia. O leitor pode perder marcações; o aviso de exportar já aparece."},
+  cliques_repetidos:{sev:"warn",o:"Cliques repetidos (frustração)",a:"3 ou mais toques no mesmo ponto em menos de 1 s: lentidão ou algo que não respondeu como esperado."},
+  clique_sem_efeito:{sev:"warn",o:"Toque em algo que parece botão",a:"O leitor tocou num elemento que não faz nada (ex.: título da passagem). Considerar torná-lo clicável."},
+  carregamento_lento:{sev:"warn",o:"Carregamento lento",a:"Mais de 3,5 s até ficar pronto, ou maior elemento visível demorou mais de 4 s."},
+  layout_instavel:{sev:"warn",o:"Tela “pulando” ao carregar",a:"Mudanças de layout perceptíveis (CLS > 0,25)."},
+  importacao_invalida:{sev:"warn",o:"Importação de progresso recusada",a:"O arquivo escolhido não era um progresso válido. Talvez falte orientação na tela."},
+  recurso_falhou:{sev:"warn",o:"Imagem ou arquivo não carregou",a:"Capa, ícone ou fonte não chegou. Pode ser internet instável."}
+};
+var estado={src:"demo",dias:30,eventos:[]};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function nf(n){return Number(n).toLocaleString("pt-BR")}
+function pct(a,b){return b?Math.round(a/b*1000)/10:0}
+function diaK(t){var d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function mediana(a){if(!a.length)return 0;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function p75(a){if(!a.length)return 0;a=a.slice().sort(function(x,y){return x-y});return a[Math.min(a.length-1,Math.floor(a.length*.75))]}
+
+/* ---------- Dados de demonstração (simulados, determinísticos) ---------- */
+function gerarDemo(){
+  var sd=42;function R(){sd=(sd*16807)%2147483647;return sd/2147483647}
+  function pick(a){return a[Math.floor(R()*a.length)]}
+  function wpick(o){var t=0,k;for(k in o)t+=o[k];var r=R()*t;for(k in o){r-=o[k];if(r<=0)return k}return k}
+  var ev=[],agora=Date.now(),vis=[];
+  for(var v=0;v<520;v++)vis.push({u:"v"+v,d:wpick({celular:62,computador:30,tablet:8}),app:R()<.18,ret:R()<.55});
+  var tit={le:["Casamento e celibato","Escala espírita","Pluralidade das existências","Lei de justiça, de amor e de caridade","Esquecimento do passado"],ese:["Bem-aventurados os aflitos","Amai os vossos inimigos","O Cristo consolador","Fazer o bem sem ostentação","Há muitas moradas na casa de meu Pai"],lm:["Dos médiuns","Da obsessão","Das evocações"],ci:["O porvir e o nada","Os anjos","Espíritos felizes"],ge:["Caráter da revelação espírita","Os fluidos","Os milagres do Evangelho"]};
+  var buscas=["caridade","reencarnação","perdão","obsessão","prece","suicídio","anjo da guarda","morte","passe","umbral","psicografia","jesus"];
+  for(var dia=90;dia>=0;dia--){
+    var base=new Date(agora-dia*864e5);var dow=base.getDay();
+    var n=Math.round((38+dia*-0.12+ (dow===0?14:dow===6?6:0))*(0.8+R()*0.4)*(dia<20?1.25:1));
+    for(var k=0;k<n;k++){
+      var V=vis[Math.floor(Math.pow(R(),1.6)*vis.length)];
+      var hr=wpick({6:3,7:6,8:5,9:4,10:3,11:3,12:5,13:4,14:3,15:3,16:3,17:4,18:5,19:6,20:8,21:9,22:8,23:5,0:2,5:2});
+      var t=new Date(base);t.setHours(+hr,Math.floor(R()*60),Math.floor(R()*60),0);t=+t;if(t>agora)continue;
+      var s="s"+dia+"_"+k,ds=V.d;
+      function E(e,v,d,dt){ev.push({t:t+(dt||0),e:e,v:v,s:s,u:V.u,dsp:ds,d:d||{}})}
+      E("sessao","inicio",{novo:!V.ret&&R()<.5,app:V.app,larg:ds==="celular"?390:1280});
+      var lento=R()<(ds==="celular"?.07:.02);
+      E("pronto","shelf",{ms:lento?3800+Math.round(R()*2500):600+Math.round(R()*1400)});
+      if(lento)E("problema","shelf",{tipo:"carregamento_lento",msg:"pronto",ms:4200});
+      E("desempenho","shelf",{lcp:lento?4300:900+Math.round(R()*1800),cls:Math.round(R()*R()*0.3*1000)/1000},1000);
+      if(R()<.12){E("problema","shelf",{tipo:"navegador_antigo"});continue}
+      if(R()<.14)continue; // saiu na estante
+      var bk=wpick({ese:42,le:30,ci:10,lm:9,ge:9});
+      E("escolher_livros","shelf",{livros:bk},8000);E("tela","home",{nome:"home"},8100);
+      var abre=1+Math.floor(R()*R()*5),dt=10000;
+      for(var a=0;a<abre;a++){
+        if(R()<.18){var sc=R()<.3?"passages":R()<.5?"chapters":"progress";E("tela",sc,{nome:sc},dt);dt+=4000;
+          if(sc==="passages"&&R()<.55){var q=pick(buscas);var vaz=q==="umbral"||q==="passe"||(q==="psicografia"&&R()<.7);E(vaz?"busca_vazia":"busca","passages",{q:q,n:vaz?0:3+Math.floor(R()*20)},dt+2000)}
+          if(sc==="progress"&&R()<.25)E("problema","progress",{tipo:"clique_sem_efeito",alvo:"div.marco"},dt+3000)}
+        var via=wpick({sorteio:46,continuar:16,lista:14,vizinha:10,recentes:5,capitulos:4,remissao:3,mosaico:1.5,proximo:1.5});
+        var tt=pick(tit[bk]);var pid=bk+"-"+Math.floor(R()*20)+"-"+Math.floor(R()*6);
+        E("abrir","leitor",{p:pid,b:bk,tt:tt,via:via},dt);
+        if(R()<.015)E("problema","leitor",{tipo:"texto_falhou",b:bk,msg:"DecompressionStream is not defined"},dt+800);
+        var rapido=R()<.17,seg=rapido?3+Math.floor(R()*8):60+Math.floor(R()*540),ativo=Math.round(seg*.8);
+        if(R()<.05)E("problema","leitor",{tipo:"cliques_repetidos",alvo:pick(["button#readerMark","button[data-draw]","button#sizeInc"])},dt+5000);
+        if(R()<.05)E("problema","leitor",{tipo:"clique_sem_efeito",alvo:pick(["div.r-head h1","span.tag"])},dt+6000);
+        var lida=!rapido&&R()<.58;
+        if(lida)E("marcar","leitor",{p:pid,b:bk,lida:true},dt+seg*1000);
+        E("leitura","leitor",{p:pid,b:bk,seg:seg,ativo:ativo,frac:rapido?.05:.5+R()*.5,lida:lida},dt+seg*1000+500);
+        if(rapido)E("abandono_rapido","leitor",{p:pid,b:bk,seg:seg},dt+seg*1000+600);
+        if(R()<.04)E("compartilhar","leitor",{acao:"salvar",fmt:"feed"},dt+seg*1000+700);
+        dt+=seg*1000+2000;
+      }
+      if(R()<.006)E("problema","home",{tipo:"erro_js",msg:"Cannot read properties of null (reading 'dataset')",arq:"index.html",lin:1},dt);
+      if(R()<.01)E("problema","home",{tipo:"armazenamento",msg:"QuotaExceededError"},dt);
+      if(R()<.006)E("problema","progress",{tipo:"importacao_invalida",msg:"formato"},dt);
+      if(R()<.03)E("tema","home",{tema:pick(["escuro","noturno","sepia"])},dt);
+    }
+  }
+  return ev.sort(function(a,b){return a.t-b.t});
+}
+/* ---------- Fontes ---------- */
+function eventosLocais(){try{var b=JSON.parse(localStorage.getItem("leituraEspirita.telemetria")||"[]");return Array.isArray(b)?b.filter(function(e){return e&&e.t&&e.e}).map(function(e){e.d=e.d||{};return e}):[]}catch(e){return[]}}
+var CFGK="leituraEspirita.painelServidor";
+function cfg(){try{return JSON.parse(localStorage.getItem(CFGK)||"{}")||{}}catch(e){return{}}}
+async function eventosServidor(dias){
+  var c=cfg();if(!c.url||!c.chave||!c.token)throw new Error("login");
+  var desde=new Date(Date.now()-dias*864e5).toISOString(),out=[],pg=0;
+  while(pg<40){
+    var r=await fetch(c.url.replace(/\/$/,"")+"/rest/v1/eventos?select=criado_em,evento,tela,sessao,visitante,dispositivo,dados&criado_em=gte."+encodeURIComponent(desde)+"&order=criado_em.asc",{headers:{apikey:c.chave,Authorization:"Bearer "+c.token,Range:(pg*1000)+"-"+(pg*1000+999)}});
+    if(r.status===401){c.token="";localStorage.setItem(CFGK,JSON.stringify(c));throw new Error("login")}
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    var rows=await r.json();rows.forEach(function(x){out.push({t:Date.parse(x.criado_em),e:x.evento,v:x.tela,s:x.sessao,u:x.visitante,dsp:x.dispositivo,d:x.dados||{}})});
+    if(rows.length<1000)break;pg++;
+  }
+  return out;
+}
+async function entrar(ev){
+  ev.preventDefault();
+  var url=$("#sUrl").value.trim(),chave=$("#sKey").value.trim(),em=$("#sMail").value.trim(),pw=$("#sPw").value;
+  $("#sMsg").textContent="Entrando…";
+  try{
+    var r=await fetch(url.replace(/\/$/,"")+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:chave,"Content-Type":"application/json"},body:JSON.stringify({email:em,password:pw})});
+    var j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||"falhou");
+    localStorage.setItem(CFGK,JSON.stringify({url:url,chave:chave,token:j.access_token}));
+    $("#sMsg").textContent="";carregar();
+  }catch(e){$("#sMsg").textContent="Não foi possível entrar: "+e.message}
+}
+async function carregar(){
+  var src=estado.src;$("#srvBox").hidden=src!=="servidor";
+  if(src==="demo"){estado.eventos=gerarDemo();$("#srcNote").innerHTML="<b>Dados simulados.</b> Mostram como o painel fica com uns 500 leitores. Ao publicar, troque para “Servidor”.";}
+  else if(src==="local"){estado.eventos=eventosLocais();$("#srcNote").innerHTML="<b>Somente este aparelho.</b> Eventos que o próprio site guardou aqui ("+nf(estado.eventos.length)+"). Útil para testar o registro antes de ligar o servidor.";}
+  else{
+    $("#srcNote").innerHTML="<b>Servidor Supabase.</b> Requer o projeto criado com o arquivo <code>supabase/telemetria.sql</code> e um usuário administrador.";
+    var c=cfg();
+    $("#srvBox").innerHTML='<form class="login" id="sForm"><input id="sUrl" placeholder="URL do projeto (https://xxxx.supabase.co)" value="'+esc(c.url||"")+'" required><input id="sKey" placeholder="Chave pública (publishable/anon)" value="'+esc(c.chave||"")+'" required><input id="sMail" type="email" placeholder="E-mail do administrador" required autocomplete="username"><input id="sPw" type="password" placeholder="Senha" required autocomplete="current-password"><button class="btn primary" type="submit">Entrar</button><p class="note" id="sMsg" aria-live="polite"></p></form>';
+    $("#sForm").addEventListener("submit",entrar);
+    if(c.token){$("#sForm").hidden=true;$("#srvBox").insertAdjacentHTML("beforeend",'<p class="note">Conectado a '+esc(c.url)+' · <button class="btn" id="sSair">Sair</button></p>');$("#sSair").onclick=function(){localStorage.setItem(CFGK,JSON.stringify({url:c.url,chave:c.chave}));carregar()};}
+    try{estado.eventos=c.token?await eventosServidor(estado.dias):[]}catch(e){estado.eventos=[];if(e.message!=="login")$("#srcNote").innerHTML+=" Erro ao buscar: "+esc(e.message)}
+  }
+  try{desenhar()}catch(e){$("#out").innerHTML='<div class="card" style="margin-top:18px"><p class="empty">Não foi possível montar o painel: '+esc(e.message)+'</p></div>';console.error(e)}
+}
+/* ---------- Gráficos ---------- */
+var tip=$("#tip");
+function dica(el,html){el.addEventListener("pointerenter",function(){tip.innerHTML=html;tip.classList.add("on")});el.addEventListener("pointermove",function(e){var x=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14),y=e.clientY-tip.offsetHeight-12;tip.style.left=x+"px";tip.style.top=(y<4?e.clientY+18:y)+"px"});el.addEventListener("pointerleave",function(){tip.classList.remove("on")})}
+function tabela(cab,linhas){return '<details class="tbl"><summary>Ver dados em tabela</summary><table><thead><tr>'+cab.map(function(c){return"<th>"+esc(c)+"</th>"}).join("")+'</tr></thead><tbody>'+linhas.map(function(l){return"<tr>"+l.map(function(c){return"<td>"+esc(c)+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></details>"}
+function barrasH(itens,opts){
+  opts=opts||{};var mx=Math.max.apply(null,itens.map(function(i){return i.v}).concat([1]));
+  return '<div class="hb'+(opts.cls?" "+opts.cls:"")+'">'+itens.map(function(i,ix){return '<div class="r" data-i="'+ix+'"'+(i.book?' data-book="'+i.book+'"':"")+'><div class="lb">'+(i.book?'<span class="sw"></span>':"")+'<span title="'+esc(i.l)+'">'+esc(i.l)+'</span></div><div class="trk"><div class="fill'+(i.alt?" alt":"")+'" style="width:'+(i.v/mx*100)+'%"></div></div><div class="v">'+(opts.fmt?opts.fmt(i):nf(i.v))+'</div></div>'}).join("")+'</div>';
+}
+function ligarDicas(root,itens,fn){root.querySelectorAll(".r[data-i]").forEach(function(r){var i=itens[+r.dataset.i];dica(r,fn(i))})}
+function linhaDiaria(dias,serie){
+  var W=760,H=220,pl=36,pr=10,pt=12,pb=26,n=dias.length,mx=Math.max(4,Math.max.apply(null,serie.map(function(s){return s.v})));
+  var nice=Math.pow(10,Math.floor(Math.log10(mx)));var step=[1,2,5,10].map(function(m){return m*nice}).find(function(s){return mx/s<=5});var top=Math.ceil(mx/step)*step;
+  function X(i){return pl+(n<2?0:i/(n-1))*(W-pl-pr)}function Y(v){return pt+(1-v/top)*(H-pt-pb)}
+  var g="";for(var v=0;v<=top;v+=step)g+='<line class="gridl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+nf(v)+'</text>';
+  var lbl="",cada=Math.ceil(n/7);dias.forEach(function(d,i){if(i%cada===0||i===n-1){var dt=new Date(d+"T12:00");lbl+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+dt.getDate()+"/"+(dt.getMonth()+1)+'</text>'}});
+  var path=serie.map(function(s,i){return(i?"L":"M")+X(i).toFixed(1)+" "+Y(s.v).toFixed(1)}).join(" ");
+  var area=path+" L"+X(n-1)+" "+Y(0)+" L"+X(0)+" "+Y(0)+"Z";
+  return '<div class="chart" id="cDia"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Sessões por dia">'+g+lbl+'<path d="'+area+'" fill="var(--s2)" opacity=".35"/><path d="'+path+'" fill="none" stroke="var(--bar)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><line id="cx" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/><circle id="cdot" r="4.5" fill="var(--bar)" stroke="var(--paper)" stroke-width="2" opacity="0"/><rect id="chit" x="'+pl+'" y="0" width="'+(W-pl-pr)+'" height="'+H+'" fill="transparent"/></svg></div>';
+}
+function ligarLinha(dias,serie){
+  var svg=document.querySelector("#cDia svg");if(!svg)return;var hit=svg.querySelector("#chit"),cx=svg.querySelector("#cx"),dot=svg.querySelector("#cdot");
+  var W=760,pl=36,pr=10,n=dias.length;
+  hit.addEventListener("pointermove",function(e){var r=svg.getBoundingClientRect();var x=(e.clientX-r.left)/r.width*W;var i=Math.max(0,Math.min(n-1,Math.round((x-pl)/(W-pl-pr)*(n-1))));var px=pl+(n<2?0:i/(n-1))*(W-pl-pr);
+    var c=svg.querySelectorAll("path")[1];cx.setAttribute("x1",px);cx.setAttribute("x2",px);cx.setAttribute("opacity",1);
+    var H=220,pt=12,pb=26;var mx=Math.max(4,Math.max.apply(null,serie.map(function(s){return s.v})));var nice=Math.pow(10,Math.floor(Math.log10(mx)));var step=[1,2,5,10].map(function(m){return m*nice}).find(function(s){return mx/s<=5});var top=Math.ceil(mx/step)*step;
+    dot.setAttribute("cx",px);dot.setAttribute("cy",pt+(1-serie[i].v/top)*(H-pt-pb));dot.setAttribute("opacity",1);
+    var dt=new Date(dias[i]+"T12:00");tip.innerHTML="<b>"+dt.toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"})+"</b><br>"+nf(serie[i].v)+" sessões · "+nf(serie[i].u)+" visitantes<br>"+nf(serie[i].a)+" passagens abertas";tip.classList.add("on");
+    var tx=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14);tip.style.left=tx+"px";tip.style.top=(e.clientY-tip.offsetHeight-12)+"px"});
+  hit.addEventListener("pointerleave",function(){tip.classList.remove("on");cx.setAttribute("opacity",0);dot.setAttribute("opacity",0)});
+}
+/* ---------- Análise ---------- */
+function analisar(ev,dias){
+  var lim=Date.now()-dias*864e5;ev=ev.filter(function(e){return e.t>=lim});
+  var S={},U={},porDia={},A={};
+  var ds=[];for(var i=dias-1;i>=0;i--){var k=diaK(Date.now()-i*864e5);ds.push(k);porDia[k]={v:0,u:{},a:0}}
+  ev.forEach(function(e){
+    var s=S[e.s]||(S[e.s]={t:e.t,u:e.u,dsp:e.dsp,ev:[],prob:0,abriu:0,leu60:0,marcou:0,escolheu:0,app:false});
+    s.ev.push(e);U[e.u]=1;var k=diaK(e.t);
+    if(e.e==="sessao"){if(porDia[k]){porDia[k].v++;porDia[k].u[e.u]=1}s.app=!!(e.d&&e.d.app)}
+    if(e.e==="abrir"){s.abriu++;porDia[k]&&porDia[k].a++}
+    if(e.e==="escolher_livros")s.escolheu=1;
+    if(e.e==="leitura"&&e.d&&e.d.ativo>=60)s.leu60=1;
+    if(e.e==="marcar"&&e.d&&e.d.lida)s.marcou++;
+    if(e.e==="problema")s.prob++;
+    (A[e.e]||(A[e.e]=[])).push(e);
+  });
+  var sess=Object.values(S);
+  return {ev:ev,ds:ds,porDia:porDia,sess:sess,U:Object.keys(U).length,A:function(n){return A[n]||[]}};
+}
+function contar(arr,fn){var m={};arr.forEach(function(x){var k=fn(x);if(k==null)return;m[k]=(m[k]||0)+1});return Object.keys(m).map(function(k){return{k:k,v:m[k]}}).sort(function(a,b){return b.v-a.v})}
+function desenhar(){
+  var R=analisar(estado.eventos,estado.dias),out=$("#out");
+  if(!R.ev.length){out.innerHTML='<div class="card" style="margin-top:18px"><p class="empty">Nenhum evento neste período.'+(estado.src==="local"?" Use o site por alguns minutos (abra passagens, marque como lida) e volte aqui.":estado.src==="servidor"?" Entre com o usuário administrador ou verifique a configuração.":"")+'</p></div>';return}
+  var nS=R.sess.length||1,abrir=R.A("abrir"),marc=R.A("marcar").filter(function(e){return e.d&&e.d.lida}),leit=R.A("leitura"),probs=R.A("problema");
+  var ativoMed=mediana(leit.map(function(e){return(e.d&&e.d.ativo)||0}).filter(function(x){return x>0}));
+  var novos=R.A("sessao").filter(function(e){return e.d&&e.d.novo}).length;
+  var sessProb=R.sess.filter(function(s){return s.prob>0}).length;
+  var aband=R.A("abandono_rapido").length;
+  var k='<div class="kpis">'+
+   '<div class="kpi"><strong>'+nf(R.U)+'</strong><span>visitantes (aparelhos)</span><small>'+nf(novos)+' novos</small></div>'+
+   '<div class="kpi"><strong>'+nf(R.sess.length)+'</strong><span>sessões</span><small>'+(Math.round(R.sess.length/estado.dias*10)/10).toLocaleString("pt-BR")+' por dia</small></div>'+
+   '<div class="kpi"><strong>'+nf(abrir.length)+'</strong><span>passagens abertas</span><small>'+(Math.round(abrir.length/nS*10)/10).toLocaleString("pt-BR")+' por sessão</small></div>'+
+   '<div class="kpi"><strong>'+nf(marc.length)+'</strong><span>marcadas como lidas</span><small>'+pct(marc.length,abrir.length).toLocaleString("pt-BR")+'% das abertas</small></div>'+
+   '<div class="kpi"><strong>'+Math.round(ativoMed/60*10)/10+'<span style="display:inline;font-size:.5em"> min</span></strong><span>leitura ativa (mediana)</span><small>por passagem aberta</small></div>'+
+   '<div class="kpi"><strong>'+pct(sessProb,nS).toLocaleString("pt-BR")+'%</strong><span>sessões com algum problema</span><small>'+nf(sessProb)+' de '+nf(R.sess.length)+'</small></div></div>';
+  // alertas automáticos
+  var al=[];function A(sev,t,d){al.push('<div class="alert"><span class="sev '+sev+'">'+ICON[sev]+SEVN[sev]+'</span><div><p>'+t+'</p><p>'+d+'</p></div></div>')}
+  var errJs=probs.filter(function(p){return p.d.tipo==="erro_js"||p.d.tipo==="texto_falhou"});
+  if(errJs.length)A("crit",nf(errJs.length)+" erro(s) que impediram o leitor de seguir","Veja a tabela de problemas abaixo; mensagens iguais estão agrupadas.");
+  var antigos=probs.filter(function(p){return p.d.tipo==="navegador_antigo"}).length;
+  if(pct(antigos,nS)>3)A("serious",pct(antigos,nS).toLocaleString("pt-BR")+"% das sessões vieram de navegador que não abre os livros","Leitores com celulares antigos desistem na estante. Vale uma versão sem compressão.");
+  if(pct(aband,abrir.length)>15)A("warn",pct(aband,abrir.length).toLocaleString("pt-BR")+"% das passagens foram fechadas em menos de 12 s","Sorteio pode estar trazendo trechos que não agradam, ou o texto demora a aparecer. Compare por origem (sorteio × lista).");
+  var vaz=R.A("busca_vazia");if(vaz.length){var tq=contar(vaz,function(e){return e.d.q})[0];A("warn",nf(vaz.length)+" busca(s) sem resultado","Mais buscada sem resultado: “"+esc(tq.k)+"” ("+tq.v+"×). Considere sinônimos ou um índice de temas.")}
+  var lent=probs.filter(function(p){return p.d.tipo==="carregamento_lento"}).length;if(pct(lent,nS)>3)A("warn",pct(lent,nS).toLocaleString("pt-BR")+"% das sessões com carregamento lento","Mais comum no celular. O arquivo único tem 1,6 MB; carregar livros sob demanda ajudaria.");
+  if(!al.length)A("good","Nenhum sinal de problema relevante no período","Os detectores seguem ativos.");
+  // dia
+  var serie=R.ds.map(function(d){var x=R.porDia[d];return{v:x.v,u:Object.keys(x.u).length,a:x.a}});
+  // telas
+  var telas=contar(R.A("tela").concat(abrir.map(function(e){return{d:{nome:"leitor"}}})),function(e){return e.d&&e.d.nome}).map(function(x){return{l:TELAS[x.k]||x.k,v:x.v}});
+  var vias=contar(abrir,function(e){return e.d.via}).map(function(x){return{l:VIAS[x.k]||x.k,v:x.v,k:x.k}});
+  var abandVia={};R.A("abandono_rapido").forEach(function(e){});
+  var livros=["le","lm","ese","ci","ge"].map(function(b){return{l:LIVROS[b],book:b,v:abrir.filter(function(e){return e.d.b===b}).length,m:marc.filter(function(e){return e.d.b===b}).length}}).sort(function(a,b){return b.v-a.v});
+  var topP=contar(abrir,function(e){return(e.d.tt||e.d.p)+"|"+e.d.b}).slice(0,8).map(function(x){var p=x.k.split("|");return{l:p[0],book:p[1],v:x.v}});
+  // funil
+  var f1=R.sess.length,f2=R.sess.filter(function(s){return s.escolheu||s.abriu}).length,f3=R.sess.filter(function(s){return s.abriu}).length,f4=R.sess.filter(function(s){return s.leu60}).length,f5=R.sess.filter(function(s){return s.marcou}).length;
+  var fun=[{l:"Entraram no site",v:f1},{l:"Escolheram livros",v:f2},{l:"Abriram uma passagem",v:f3},{l:"Leram 1 min ou mais",v:f4},{l:"Marcaram como lida",v:f5}];
+  // dispositivos
+  var disp=contar(R.sess,function(s){return s.dsp}).map(function(x){return{l:x.k,v:x.v}});
+  var appN=R.sess.filter(function(s){return s.app}).length;
+  // matriz horário
+  var M=[];for(var d=0;d<7;d++){M.push(new Array(24).fill(0))}
+  R.A("sessao").forEach(function(e){var dt=new Date(e.t);M[dt.getDay()][dt.getHours()]++});
+  var mmx=Math.max.apply(null,M.map(function(r){return Math.max.apply(null,r)}).concat([1]));
+  var DN=["dom","seg","ter","qua","qui","sex","sáb"];
+  var mat='<div class="mat" role="img" aria-label="Sessões por dia da semana e hora"><span></span>'+Array.from({length:24},function(_,h){return'<span class="h">'+(h%3===0?h+"h":"")+'</span>'}).join("");
+  for(var dd=0;dd<7;dd++){mat+="<span>"+DN[dd]+"</span>";for(var h=0;h<24;h++){var v=M[dd][h],lv=v===0?1:Math.min(5,1+Math.ceil(v/mmx*4));mat+='<i data-tip="'+DN[dd]+", "+h+"h–"+(h+1)+"h: "+nf(v)+' sessões" style="background:var(--s'+lv+')"></i>'}}
+  mat+='</div><div class="legend" style="margin-top:10px;justify-content:flex-end"><span>menos</span><span><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i><i style="background:var(--s5)"></i></span><span>mais</span></div>';
+  // problemas agrupados
+  var grupos={};probs.forEach(function(p){var t=p.d.tipo;var g=grupos[t]||(grupos[t]={n:0,s:{},msgs:{}});g.n++;g.s[p.s]=1;var m=p.d.msg||p.d.alvo;if(m){var mk=m+(p.d.arq?" ("+p.d.arq+(p.d.lin?":"+p.d.lin:"")+")":"");g.msgs[mk]=(g.msgs[mk]||0)+1}});
+  var ordem={crit:0,serious:1,warn:2};
+  var gl=Object.keys(grupos).map(function(t){return{t:t,g:grupos[t],i:PROB[t]||{sev:"warn",o:t,a:""}}}).sort(function(a,b){return(ordem[a.i.sev]-ordem[b.i.sev])||(b.g.n-a.g.n)});
+  var ptab=gl.length?'<div style="overflow-x:auto"><table class="probs"><thead><tr><th>Gravidade</th><th>O que aconteceu</th><th style="text-align:right">Vezes</th><th style="text-align:right">Sessões</th></tr></thead><tbody>'+gl.map(function(x){var ms=Object.keys(x.g.msgs).sort(function(a,b){return x.g.msgs[b]-x.g.msgs[a]}).slice(0,3);return'<tr><td><span class="sev '+x.i.sev+'">'+ICON[x.i.sev]+SEVN[x.i.sev]+'</span></td><td><div class="what">'+esc(x.i.o)+'</div><div class="why">'+esc(x.i.a)+'</div>'+(ms.length?'<div class="why">'+ms.map(function(m){return"<code>"+esc(m)+"</code> ×"+x.g.msgs[m]}).join(" · ")+'</div>':"")+'</td><td class="n">'+nf(x.g.n)+'</td><td class="n">'+nf(Object.keys(x.g.s).length)+'</td></tr>'}).join("")+'</tbody></table></div>':'<p class="empty">Nenhum problema registrado no período.</p>';
+  var buscasV=contar(vaz,function(e){return e.d.q}).slice(0,8),buscasOk=contar(R.A("busca"),function(e){return e.d.q}).slice(0,8);
+  var lcp=R.A("desempenho").map(function(e){return e.d.lcp}).filter(Boolean),pr=R.A("pronto").map(function(e){return e.d.ms}).filter(Boolean);
+  out.innerHTML=k+
+   '<div class="grid">'+
+   '<section class="card c5"><div class="hd"><div><h2>Alertas automáticos</h2><p class="sub">Regras que comparam o período com limites razoáveis.</p></div></div><div class="alerts">'+al.join("")+'</div></section>'+
+   '<section class="card c7"><div class="hd"><div><h2>Acessos por dia</h2><p class="sub">Sessões iniciadas por dia. Passe o dedo ou o mouse para ver detalhes.</p></div></div>'+linhaDiaria(R.ds,serie)+tabela(["Dia","Sessões","Visitantes","Abertas"],R.ds.map(function(d,i){return[d,serie[i].v,serie[i].u,serie[i].a]}))+'</section>'+
+   '<section class="card c6"><div class="hd"><div><h2>Áreas mais usadas</h2><p class="sub">Quantas vezes cada tela foi aberta.</p></div></div><div id="hTelas">'+barrasH(telas)+'</div></section>'+
+   '<section class="card c6"><div class="hd"><div><h2>Como chegam às passagens</h2><p class="sub">Origem de cada passagem aberta.</p></div></div><div id="hVias">'+barrasH(vias)+'</div></section>'+
+   '<section class="card c6"><div class="hd"><div><h2>Caminho do leitor</h2><p class="sub">Das sessões que entraram, quantas chegaram a cada etapa.</p></div></div><div id="hFun">'+barrasH(fun,{cls:"funnel",fmt:function(i){return nf(i.v)+" · "+pct(i.v,f1).toLocaleString("pt-BR")+"%"}})+'</div></section>'+
+   '<section class="card c6"><div class="hd"><div><h2>Livros</h2><p class="sub">Passagens abertas por obra (marcadas como lidas na dica).</p></div></div><div id="hLiv">'+barrasH(livros)+'</div></section>'+
+   '<section class="card c8"><div class="hd"><div><h2>Horários de acesso</h2><p class="sub">Sessões por dia da semana e hora (horário do aparelho do leitor).</p></div></div><div id="hMat">'+mat+'</div></section>'+
+   '<section class="card c4"><div class="hd"><div><h2>Aparelhos</h2><p class="sub">'+pct(appN,nS).toLocaleString("pt-BR")+'% das sessões pelo app instalado.</p></div></div><div id="hDisp">'+barrasH(disp)+'</div><h3 style="font-size:1.1rem;margin:18px 0 6px">Desempenho</h3><ul class="list"><li><span>Pronto para usar (mediana)</span><span>'+(mediana(pr)/1000).toFixed(1).replace(".",",")+' s</span></li><li><span>Maior elemento visível (p75)</span><span>'+(p75(lcp)/1000).toFixed(1).replace(".",",")+' s</span></li></ul></section>'+
+   '<section class="card"><div class="hd"><div><h2>Problemas detectados</h2><p class="sub">Agrupados por tipo, do mais grave ao mais leve. “Sessões” conta quantas visitas diferentes foram afetadas.</p></div></div>'+ptab+'</section>'+
+   '<section class="card c6"><div class="hd"><div><h2>Passagens mais abertas</h2></div></div><div id="hTop">'+barrasH(topP)+'</div></section>'+
+   '<section class="card c6"><div class="hd"><div><h2>Buscas</h2><p class="sub">O que os leitores procuram — e não encontram.</p></div></div><h3 style="font-size:1.05rem;margin-bottom:4px">Sem resultado</h3><ul class="list">'+(buscasV.length?buscasV.map(function(b){return"<li><span>“"+esc(b.k)+"”</span><span>"+b.v+"×</span></li>"}).join(""):'<li><span class="sub">nenhuma</span><span></span></li>')+'</ul><h3 style="font-size:1.05rem;margin:16px 0 4px">Mais buscadas</h3><ul class="list">'+(buscasOk.length?buscasOk.map(function(b){return"<li><span>“"+esc(b.k)+"”</span><span>"+b.v+"×</span></li>"}).join(""):'<li><span class="sub">nenhuma</span><span></span></li>')+'</ul></section>'+
+   '</div>';
+  ligarLinha(R.ds,serie);
+  ligarDicas($("#hTelas"),telas,function(i){return"<b>"+esc(i.l)+"</b><br>"+nf(i.v)+" aberturas"});
+  ligarDicas($("#hVias"),vias,function(i){var ab=R.A("abandono_rapido").length;return"<b>"+esc(i.l)+"</b><br>"+nf(i.v)+" passagens · "+pct(i.v,abrir.length).toLocaleString("pt-BR")+"% do total"});
+  ligarDicas($("#hFun"),fun,function(i){return"<b>"+esc(i.l)+"</b><br>"+nf(i.v)+" sessões ("+pct(i.v,f1).toLocaleString("pt-BR")+"%)"});
+  ligarDicas($("#hLiv"),livros,function(i){return"<b>"+esc(i.l)+"</b><br>"+nf(i.v)+" abertas · "+nf(i.m)+" marcadas como lidas"});
+  ligarDicas($("#hDisp"),disp,function(i){return"<b>"+esc(i.l)+"</b><br>"+nf(i.v)+" sessões ("+pct(i.v,nS).toLocaleString("pt-BR")+"%)"});
+  ligarDicas($("#hTop"),topP,function(i){return"<b>"+esc(i.l)+"</b><br>"+esc(LIVROS[i.book]||"")+"<br>"+nf(i.v)+" aberturas"});
+  document.querySelectorAll("#hMat i[data-tip]").forEach(function(c){dica(c,esc(c.dataset.tip))});
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.src){estado.src=b.dataset.src;document.querySelectorAll("[data-src]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});carregar()}
+  if(b.dataset.dias){estado.dias=+b.dataset.dias;document.querySelectorAll("[data-dias]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});estado.src==="servidor"?carregar():desenhar()}
+  if(b.id==="baixar"){var lim=Date.now()-estado.dias*864e5;var rows=[["data","evento","tela","sessao","visitante","dispositivo","dados"]].concat(estado.eventos.filter(function(x){return x.t>=lim}).map(function(x){return[new Date(x.t).toISOString(),x.e,x.v,x.s,x.u,x.dsp,JSON.stringify(x.d||{})]}));
+    var csv=rows.map(function(r){return r.map(function(c){c=String(c==null?"":c);return/[",\n;]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")}).join("\n");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download="eventos-leitura-espirita.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
+});
+carregar();
+})();
+</script>
+</body>
+</html>
