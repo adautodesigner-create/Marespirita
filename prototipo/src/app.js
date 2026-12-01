@@ -985,7 +985,6 @@
   let mkAtual = null,
     mkFoco = null,
     mkCor = "",
-    mkExcluirArmado = !1,
     mkBuscaT = 0;
   function MK_SALVAR() {
     l.set("marcacoes", { v: 1, itens: [...MK.itens, ...MK_OUTROS] }), O.add("study");
@@ -1084,7 +1083,7 @@
       ja = new Set(x.temas.map((t) => r(t)));
     return [...[...cont.entries()].sort((m, n) => n[1] - m[1]).map((m) => m[0]), ...ch]
       .filter((t, k, arr) => !ja.has(r(t)) && arr.findIndex((u2) => r(u2) === r(t)) === k)
-      .slice(0, 10);
+      .slice(0, 6);
   }
   function MK_EDITAR(id) {
     const x = MK.itens.find((y) => y.id === id);
@@ -1092,8 +1091,8 @@
     const ps = p.get(x.pid),
       sug = MK_TEMAS_SUG(x),
       noTexto = e("bookText") && e("bookText").dataset.pid === x.pid && "reader" === I;
-    (mkAtual = id), (mkExcluirArmado = !1), (mkFoco = document.activeElement), (e("mkSheet").dataset.book = ps.book.id);
-    e("mkBody").innerHTML = `<span class="tag">${a(ps.book.title)}</span><h2 id="mkTitle">${a(ps.title)}</h2><p class="hint">${a(ps.ch.label)}</p><blockquote class="mk-q" data-cor="${x.cor}">${a(x.texto)}</blockquote><div class="mk-row"><span class="hint">Cor</span><div class="mk-cor" role="radiogroup" aria-label="Cor da marcação">${MK_CORES.map((c) => `<button type="button" class="hlc" data-mk-cor="${c.id}" role="radio" aria-checked="${c.id === x.cor}" aria-label="${c.nome}"></button>`).join("")}</div></div><label class="hint mk-lbl" for="mkNota">Sua nota</label><textarea id="mkNota" class="field" rows="4" placeholder="O que este trecho ensina? Que pergunta ele responde?">${a(x.nota)}</textarea><label class="hint mk-lbl" for="mkTemas">Temas <span>(separe por vírgula)</span></label><input id="mkTemas" class="field" value="${a(x.temas.join(", "))}" placeholder="ex.: caridade, reencarnação" autocomplete="off">${sug.length ? `<div class="mk-sug" role="group" aria-label="Sugestões de temas">${sug.map((t) => `<button type="button" class="chip" data-mk-sug="${a(t)}">+ ${a(t)}</button>`).join("")}</div>` : ""}<div class="sheet-acts"><button class="btn primary" id="mkSalvar">Salvar</button>${noTexto ? "" : '<button class="btn" id="mkAbrir">Abrir no texto</button>'}<button class="btn danger" id="mkExcluir">Excluir</button><button class="btn" id="mkFechar">Fechar</button></div>`;
+    (mkAtual = id), (mkFoco = document.activeElement), (e("mkSheet").dataset.book = ps.book.id);
+    e("mkBody").innerHTML = `<span class="tag">${a(ps.book.title)}</span><h2 id="mkTitle">${a(ps.title)}</h2><p class="hint">${a(ps.ch.label)}</p><blockquote class="mk-q" data-cor="${x.cor}">${a(x.texto)}</blockquote><button type="button" class="btn small danger mk-del" id="mkExcluir"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Remover destaque</button><div class="mk-row"><span class="hint">Cor</span><div class="mk-cor" role="radiogroup" aria-label="Cor da marcação">${MK_CORES.map((c) => `<button type="button" class="hlc" data-mk-cor="${c.id}" role="radio" aria-checked="${c.id === x.cor}" aria-label="${c.nome}"></button>`).join("")}</div></div><label class="hint mk-lbl" for="mkNota">Sua nota</label><textarea id="mkNota" class="field" rows="4" placeholder="O que este trecho ensina? Que pergunta ele responde?">${a(x.nota)}</textarea><label class="hint mk-lbl" for="mkTemas">Temas <span>(separe por vírgula)</span></label><input id="mkTemas" class="field" value="${a(x.temas.join(", "))}" placeholder="ex.: caridade, reencarnação" autocomplete="off">${sug.length ? `<div class="mk-sug" role="group" aria-label="Sugestões de temas">${sug.map((t) => `<button type="button" class="chip" data-mk-sug="${a(t)}">+ ${a(t)}</button>`).join("")}</div>` : ""}<div class="sheet-acts mk-acts-fix"><button class="btn primary" id="mkSalvar">Salvar</button>${noTexto ? "" : '<button class="btn" id="mkAbrir">Abrir no texto</button>'}<button class="btn" id="mkFechar">Fechar</button></div>`;
     (e("mkSheet").hidden = !1),
       document.body.classList.add("sheet-open"),
       (e("mkSheet").querySelector(".sheet-card").scrollTop = 0),
@@ -1127,16 +1126,30 @@
       "study" === I && R("study"),
       Ue("Marcação salva");
   }
-  function MK_EXCLUIR() {
-    if (!mkExcluirArmado) return (mkExcluirArmado = !0), (e("mkExcluir").textContent = "Confirmar exclusão"), void e("mkExcluir").focus();
-    const x = MK.itens.find((y) => y.id === mkAtual);
-    (MK.itens = MK.itens.filter((y) => y.id !== mkAtual)),
-      MK_SALVAR(),
-      x && MK_APLICAR(x.pid),
-      T_("marcacao_excluir"),
+  // remove na hora e oferece "Desfazer" por alguns segundos
+  function MK_REMOVER(ids, origem) {
+    ids = [].concat(ids);
+    const tirados = MK.itens.filter((y) => ids.includes(y.id));
+    if (!tirados.length) return;
+    const atualiza = () => {
+      MK_SALVAR();
+      new Set(tirados.map((x) => x.pid)).forEach(MK_APLICAR);
+      "study" === I && R("study");
+    };
+    (MK.itens = MK.itens.filter((y) => !ids.includes(y.id))),
+      atualiza(),
       MK_FECHAR(!0),
-      "study" === I && R("study"),
-      Ue("Marcação excluída");
+      T_("marcacao_excluir", { n: tirados.length, origem: origem || "janela" }),
+      Ue(1 === tirados.length ? "Destaque removido" : `${tirados.length} destaques removidos`, !1, {
+        rotulo: "Desfazer",
+        fn: () => {
+          const ja = new Set(MK.itens.map((y) => y.id));
+          tirados.forEach((x) => ja.has(x.id) || MK.itens.push(x)), atualiza(), T_("marcacao_desfazer"), Ue("Destaque restaurado");
+        },
+      });
+  }
+  function MK_EXCLUIR() {
+    MK_REMOVER(mkAtual);
   }
   const mkData = (t) => new Date(t).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });
   function MK_LISTA() {
@@ -1193,7 +1206,7 @@
       html += `<section class="mk-pass" data-book="${ps.book.id}"><header><div><strong>${a(ps.title)}</strong><span class="hint">${a(ps.ch.label)}</span></div><button class="btn small" data-open="${pid}" data-via="marcacao">Ler passagem</button></header>${its
         .map(
           (x) =>
-            `<article class="mk-item" data-cor="${x.cor}"><blockquote>${a(x.texto)}</blockquote>${x.nota ? `<p class="mk-nota">${a(x.nota)}</p>` : ""}<div class="mk-foot">${x.temas.map((t) => `<button type="button" class="chip" data-mk-tema="${a(t)}">${a(t)}</button>`).join("")}<span class="hint">${mkData(x.ed || x.em)}</span><span class="mk-acts"><button class="btn small" data-mk-abrir="${x.id}">Abrir no texto</button><button class="btn small" data-mk-edit="${x.id}">${x.nota ? "Editar" : "Anotar"}</button></span></div></article>`,
+            `<article class="mk-item" data-cor="${x.cor}"><blockquote>${a(x.texto)}</blockquote>${x.nota ? `<p class="mk-nota">${a(x.nota)}</p>` : ""}<div class="mk-foot">${x.temas.map((t) => `<button type="button" class="chip" data-mk-tema="${a(t)}">${a(t)}</button>`).join("")}<span class="hint">${mkData(x.ed || x.em)}</span><span class="mk-acts"><button class="btn small" data-mk-abrir="${x.id}">Abrir no texto</button><button class="btn small" data-mk-edit="${x.id}">${x.nota ? "Editar" : "Anotar"}</button><button class="btn small danger" data-mk-del="${x.id}" aria-label="Remover este destaque">Remover</button></span></div></article>`,
         )
         .join("")}</section>`;
     }
@@ -1560,7 +1573,15 @@
     ) {
       if (!e("shareSheet").hidden) return;
       s.hidden = !0;
-    } else (ge = { text: String(t), pi: ve(t.anchorNode), rng: MK_FAIXA(t) }), (s.hidden = !1);
+    } else {
+      ge = { text: String(t), pi: ve(t.anchorNode), rng: MK_FAIXA(t) };
+      const bt = e("bookText"),
+        g = ge.rng,
+        cmp = (m, n2) => m[0] - n2[0] || m[1] - n2[1];
+      (ge.sobre = g && bt ? MK.itens.filter((x) => x.pid === bt.dataset.pid && cmp(x.a, g.b) < 0 && cmp(g.a, x.b) < 0).map((x) => x.id) : []),
+        (e("selRemover").hidden = !ge.sobre.length),
+        (s.hidden = !1);
+    }
   });
   // ---- Tempo de leitura (diário) e sessão de leitura (telemetria) ----
   let LEI = null,
@@ -1673,16 +1694,20 @@
       (s.innerHTML = `<h3 style="font-size:1.05rem;margin-top:22px">Instalar no celular</h3><p class="hint" style="margin-top:4px">Abre direto da tela inicial e funciona sem internet.</p>${Oe ? '<div class="tools"><button class="btn primary" data-install>Instalar aplicativo</button></div>' : Re()}`);
   }
   let De;
-  let avisoAte = 0;
-  function Ue(t, prio) {
+  let avisoAte = 0,
+    ACAO = null;
+  function Ue(t, prio, acao) {
     // um aviso importante (ex.: não salvou) não pode ser apagado por uma mensagem comum
     if (!prio && Date.now() < avisoAte) return;
     const s = e("toast");
     prio && (avisoAte = Date.now() + 5e3),
-      (s.textContent = t),
+      (ACAO = acao ? acao.fn : null),
+      acao
+        ? ((s.innerHTML = `<span>${a(t)}</span><button type="button" data-desfazer>${a(acao.rotulo)}</button>`), s.classList.add("acao"))
+        : ((s.textContent = t), s.classList.remove("acao")),
       s.classList.add("show"),
       clearTimeout(De),
-      (De = setTimeout(() => s.classList.remove("show"), prio ? 5e3 : 2400));
+      (De = setTimeout(() => (s.classList.remove("show", "acao"), (ACAO = null)), acao ? 6500 : prio ? 5e3 : 2400));
   }
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault(), (Oe = e), Fe();
@@ -1708,6 +1733,18 @@
       if (!s || s.disabled) return;
       const o = s.dataset;
       if (o.hlCor) return MK_CRIAR(o.hlCor);
+      if (void 0 !== o.hlRemover) {
+        const ids = (ge && ge.sobre) || [];
+        try {
+          window.getSelection().removeAllRanges();
+        } catch (x) {}
+        return (e("selPill").hidden = !0), MK_REMOVER(ids, "selecao");
+      }
+      if (o.mkDel) return MK_REMOVER(o.mkDel, "caderno");
+      if (void 0 !== o.desfazer) {
+        const f = ACAO;
+        return (ACAO = null), e("toast").classList.remove("show", "acao"), f && f();
+      }
       if (void 0 !== o.hlNota) return MK_CRIAR("ouro", !0);
       if (o.mkCor)
         return e("mkBody")

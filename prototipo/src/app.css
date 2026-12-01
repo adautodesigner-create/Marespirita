@@ -1296,7 +1296,7 @@ body.focus-mode .booktext { text-align: justify; }
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-body.reader-open .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+body.reader-open .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { .toast { bottom: 28px; } }
 .foot {
   color: var(--muted);
@@ -1365,3 +1365,12 @@ main { min-width: 0; }
 #progBook { max-width: 100%; }
 @media (max-width: 440px) { .mk-tools .two { grid-template-columns: 1fr; } }
 .foot-priv { display: inline-block; margin-top: 6px; } .foot-priv .linkbtn { font-size: inherit; }
+
+/* remover destaque e aviso com "Desfazer" */
+.mk-del { margin: -2px 0 14px; }
+.mk-acts-fix { position: sticky; bottom: 0; margin: 16px -24px -18px; padding: 12px 24px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--line); z-index: 2; }
+.mk-sug { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.mk-sug .chip { flex: none; }
+.toast.acao { pointer-events: auto; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; }
+.toast.acao button { border: 0; border-radius: 99px; padding: 8px 14px; background: color-mix(in srgb, var(--bg) 18%, transparent); color: var(--gold-hi); font: 700 0.86rem var(--sans); cursor: pointer; }
+.selpill .sp-rem { color: #f3b1a4; }

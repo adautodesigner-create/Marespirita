@@ -270,8 +270,20 @@ await T('H3 nota, temas, cor, filtros do caderno, exclusão em dois passos',asyn
   await p.click('[data-mk-filtro-cor="verde"]');eq(await p.locator('.mk-item').count(),1,'filtro cor');await p.click('[data-mk-filtro-cor=""]');
   await p.click('.mk-temas [data-mk-tema="fé"]');eq(await p.locator('.mk-item').count(),1,'filtro tema');await p.selectOption('#mkTema','');
   await p.fill('#mkSearch','nota de estudo');await p.waitForTimeout(300);eq(await p.locator('.mk-item').count(),1,'busca');await p.fill('#mkSearch','');await p.waitForTimeout(300);
-  await p.locator('[data-mk-edit]').first().click();await p.click('#mkExcluir');ok(!(await p.isHidden('#mkSheet')),'pede confirmação');await p.click('#mkExcluir');await p.waitForTimeout(200);eq(await p.locator('.mk-item').count(),1,'excluiu');
+  await p.locator('[data-mk-edit]').first().click();await p.click('#mkExcluir');await p.waitForTimeout(200);ok(await p.isHidden('#mkSheet'),'fechou');eq(await p.locator('.mk-item').count(),1,'removeu');
+  await p.click('#toast [data-desfazer]');await p.waitForTimeout(200);eq(await p.locator('.mk-item').count(),2,'desfez');
+  await p.locator('[data-mk-del]').first().click();await p.waitForTimeout(200);eq(await p.locator('.mk-item').count(),1,'removeu pelo caderno');
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#mkExport')]);const tx=fs.readFileSync(await dl.path(),'utf8');ok(tx.includes('CADERNO DE ESTUDO'),'caderno exportado');await ctx.close()});
+await T('H3b celular: remover destaque pela janela (botão visível) e pela seleção',async()=>{
+  const {devices}=require('playwright');const {ctx}=await open(ROOT,{browser,ctx:{...devices['Pixel 7'],serviceWorkers:'block'}});const errs=[];const p=await pagina(ctx,PROTO,errs);
+  await p.tap('[data-pick="ese"]');await p.tap('#startBtn');await p.tap('#drawCard [data-draw]');await p.waitForSelector('#bookText p:not(.loading)');
+  const s1=await selecionar(p,3,40);await p.tap('[data-hl-cor="ouro"]');await p.waitForTimeout(300);await p.locator('#bookText mark.hl').first().scrollIntoViewIfNeeded();await p.locator('#bookText mark.hl').first().tap();await p.waitForSelector('#mkSheet:not([hidden])');
+  const vh=p.viewportSize().height;for(const id of ['mkExcluir','mkSalvar','mkFechar']){const bb=await p.locator('#'+id).boundingBox();ok(bb&&bb.y>=0&&bb.y+bb.height<=vh,id+' visível sem rolar')}
+  await p.tap('#mkExcluir');await p.waitForTimeout(200);eq(await p.locator('#bookText mark.hl').count(),0,'removeu');ok(await p.isVisible('#toast [data-desfazer]'),'oferece desfazer');
+  await p.tap('#toast [data-desfazer]');await p.waitForTimeout(200);ok(await p.locator('#bookText mark.hl').count()>0,'restaurou');
+  await selecionar(p,10,20,s1.par);await p.waitForSelector('#selRemover:not([hidden])');const pb=await p.locator('#selPill').boundingBox();ok(pb.x>=0&&pb.x+pb.width<=p.viewportSize().width,'barra cabe na tela');
+  await p.tap('#selRemover');await p.waitForTimeout(200);eq(await p.locator('#bookText mark.hl').count(),0,'removeu pela seleção');eq(JSON.parse((await dump(p))['leituraEspirita.marcacoes']).itens.length,0,'gravou remoção');
+  await selecionar(p,50,70,s1.par);await p.waitForSelector('#selPill:not([hidden])');ok(await p.isHidden('#selRemover'),'sem destaque, sem botão remover');eq(errs,[],'erros');await ctx.close()});
 await T('H4 marcações vão no exportar e voltam no importar (somando, sem duplicar)',async()=>{
   const ctx=await ctxCom({});const p=await pagina(ctx,PROTO,ERR);await p.click('[data-pick="le"]');await p.click('#startBtn');await p.click('#drawCard [data-draw]');await p.waitForSelector('#bookText p:not(.loading)');
   await selecionar(p,0,30);await p.click('[data-hl-cor="ouro"]');await p.evaluate(()=>document.querySelector('[data-view=progress]').click());const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#exportBtn')]);const fp=await dl.path();
