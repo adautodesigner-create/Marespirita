@@ -318,7 +318,7 @@ function analisar(ev,dias){
 function contar(arr,fn){var m={};arr.forEach(function(x){var k=fn(x);if(k==null)return;m[k]=(m[k]||0)+1});return Object.keys(m).map(function(k){return{k:k,v:m[k]}}).sort(function(a,b){return b.v-a.v})}
 function desenhar(){
   var R=analisar(estado.eventos,estado.dias),out=$("#out");
-  if(!R.ev.length){out.innerHTML='<div class="card" style="margin-top:18px"><p class="empty">Nenhum evento neste período.'+(estado.src==="local"?" Use o site por alguns minutos (abra passagens, marque como lida) e volte aqui.":estado.src==="servidor"?" Entre com o usuário administrador ou verifique a configuração.":"")+'</p></div>';return}
+  if(!R.ev.length){out.innerHTML='<div class="card" style="margin-top:18px"><p class="empty">Nenhum evento neste período.'+(estado.src==="local"?" Use o site por alguns minutos (abra passagens, marque como lida) e volte aqui.":estado.src==="servidor"?(cfg().token?" Ainda não chegaram visitas registradas neste período — elas aparecem aqui conforme os leitores usam o site.":" Entre com o e-mail e a senha de administrador."):"")+'</p></div>';return}
   var nS=R.sess.length||1,abrir=R.A("abrir"),marc=R.A("marcar").filter(function(e){return e.d&&e.d.lida}),leit=R.A("leitura"),probs=R.A("problema");
   var ativoMed=mediana(leit.map(function(e){return(e.d&&e.d.ativo)||0}).filter(function(x){return x>0}));
   var novos=R.A("sessao").filter(function(e){return e.d&&e.d.novo}).length;
