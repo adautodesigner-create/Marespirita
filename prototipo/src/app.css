@@ -751,20 +751,20 @@ body.focus-mode .readbar { top: env(safe-area-inset-top, 0); }
 }
 .stat span { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.02em; }
 .stat.ringstat { padding: 14px 18px; }
-.ring { position: relative; width: 84px; height: 84px; display: grid; place-items: center; }
-.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring { position: relative; flex: none; width: 92px; height: 92px; display: grid; place-items: center; text-align: center; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 6; }
 .ring .trk { stroke: var(--line); }
 .ring .val { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset 1s var(--ease); }
-.ring b { font: 600 1.35rem/1 var(--display); font-variant-numeric: lining-nums; }
-.ring b small { font-size: 0.7em; }
+.ring b { position: relative; font: 600 1.75rem/1 var(--display); font-variant-numeric: lining-nums; letter-spacing: -0.01em; }
+.ring b small { font-size: 0.55em; margin-left: 1px; }
 @media (max-width: 640px) {
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stat.ringstat { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); }
   .stat.ringstat + .stat { border-left: 0; }
   .stat { padding: 14px; }
-  .ring { width: 66px; height: 66px; }
-  .ring b { font-size: 1.1rem; }
+  .ring { width: 84px; height: 84px; }
+  .ring b { font-size: 1.65rem; }
 }
 .ringstat .rl { display: grid; gap: 2px; }
 .ringstat .rl strong { font-size: 1.2rem; font-family: var(--display); }
